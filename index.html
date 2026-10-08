@@ -1,0 +1,374 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#8B1E3F"><meta name="robots" content="noindex"></head><body>
+<title>Adviento en Bohemia</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:wght@500;600&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: una columna para móvil; barra de días fija arriba; cada día es un horario de estación (hora en mono a la izquierda, raíl, parada a la derecha). */
+:root{
+  --bg:#EDF1F4; --surface:#FFFFFF; --sunk:#E1E7EC; --line:#CCD5DD;
+  --fg:#15202E; --muted:#56657A;
+  --wine:#8B1E3F; --wine-soft:#F5E3E8; --spruce:#1F6B52; --spruce-soft:#DDEFE7; --amber:#9A5B00; --amber-soft:#FBEBCB;
+  --display:'Brygada 1918',Georgia,'Times New Roman',serif;
+  --body:'Public Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1622; --surface:#17212F; --sunk:#111A26; --line:#2B394B;
+  --fg:#E8EDF3; --muted:#9BAABD;
+  --wine:#F08FA8; --wine-soft:#3A1A27; --spruce:#6FD0A9; --spruce-soft:#16332B; --amber:#F2BC5C; --amber-soft:#3A2C10; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1622; --surface:#17212F; --sunk:#111A26; --line:#2B394B;
+  --fg:#E8EDF3; --muted:#9BAABD;
+  --wine:#F08FA8; --wine-soft:#3A1A27; --spruce:#6FD0A9; --spruce-soft:#16332B; --amber:#F2BC5C; --amber-soft:#3A2C10; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45;margin:0}
+.wrap{max-width:720px;margin:0 auto;padding-inline:16px;padding-block:0 56px}
+header.top{padding-block:20px 10px}
+header.top h1{font-family:var(--display);font-weight:600;font-size:28px;line-height:1.1;margin:0;text-wrap:balance}
+header.top p{margin:6px 0 0;color:var(--muted);font-size:14px}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);margin-inline:-16px;padding:8px 16px;display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{flex:0 0 auto;font:inherit;font-weight:600;font-size:14px;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:999px;padding:8px 13px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
+nav.tabs button small{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;opacity:.85}
+nav.tabs button[aria-selected="true"]{background:var(--wine);border-color:var(--wine);color:var(--bg)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+section.panel{padding-top:18px;display:flex;flex-direction:column;gap:14px}
+h2{font-family:var(--display);font-weight:600;font-size:23px;margin:0;line-height:1.15}
+.lede{color:var(--muted);margin:0;font-size:14px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;margin:0}
+.facts dt{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:600;padding-top:2px}
+.facts dd{margin:0;min-width:0}
+.warn{background:var(--amber-soft);color:var(--fg);border-left:3px solid var(--amber);padding:10px 12px;font-size:13.5px;border-radius:0 8px 8px 0}
+.warn b{color:var(--amber)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13.5px;color:var(--muted)}
+.tools label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.tools input[type=date]{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg)}
+ol.day{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+ol.day>li{display:grid;grid-template-columns:50px 1fr;gap:0 10px;position:relative}
+.t{font-family:var(--mono);font-weight:600;font-size:13.5px;padding-top:13px;font-variant-numeric:tabular-nums;color:var(--fg)}
+.stop{border-left:2px solid var(--line);padding:10px 0 16px 14px;position:relative;min-width:0}
+.stop::before{content:"";position:absolute;left:-6px;top:17px;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--muted)}
+li.must .stop::before{border-color:var(--wine);background:var(--wine)}
+li.done .stop::before{border-color:var(--spruce);background:var(--spruce)}
+li.done .name{text-decoration:line-through;color:var(--muted)}
+li.now .stop{border-left-color:var(--wine)}
+li.now .t{color:var(--wine)}
+.nowtag{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--wine);font-weight:600}
+.head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.name{font-weight:700;font-size:15.5px;line-height:1.25;margin:0;min-width:0;overflow-wrap:anywhere}
+.chk{flex:0 0 auto;width:26px;height:26px;accent-color:var(--spruce);margin:0;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chip{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--sunk);color:var(--fg);border:1px solid var(--line)}
+.chip.h{font-family:var(--mono);font-size:11.5px}
+.chip.pay{background:var(--amber-soft);border-color:transparent;color:var(--amber);font-weight:600}
+.chip.ok{background:var(--spruce-soft);border-color:transparent;color:var(--spruce);font-weight:600}
+.chip.must{background:var(--wine-soft);border-color:transparent;color:var(--wine);font-weight:600}
+.how{margin:8px 0 0;font-size:13.5px}
+.how b,.what b{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;display:block}
+.what{margin:8px 0 0;font-size:13.5px;color:var(--fg)}
+a.map{display:inline-block;margin-top:8px;font-size:13px;font-weight:600;color:var(--wine);text-decoration:none;border:1px solid var(--wine);border-radius:8px;padding:6px 11px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card h3{margin:0;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.card .meta{font-size:13px;color:var(--muted);margin:0}
+.grp{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:8px 0 -6px;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-size:13.5px;font-weight:600;border-radius:8px;padding:8px 12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.btn.pri{background:var(--wine);border-color:var(--wine);color:var(--bg)}
+.btn.on{background:var(--spruce-soft);border-color:var(--spruce);color:var(--spruce)}
+.btn[disabled]{opacity:.5;cursor:default}
+.field{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);font-weight:600;flex:1 1 130px;min-width:0}
+.field input,.field textarea,.field select{font:inherit;font-size:15px;font-weight:400;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+.flight{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.flight .ap{font-family:var(--display);font-size:22px;font-weight:600;line-height:1.1;overflow-wrap:anywhere}
+.flight .tm{font-family:var(--mono);font-size:14px;font-weight:600}
+.flight .mid{color:var(--muted);font-family:var(--mono);font-size:12px;text-align:center}
+.flight .r{text-align:right}
+.loc{font-family:var(--mono);font-weight:600;font-size:15px;letter-spacing:.06em;user-select:all}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:18px 14px;color:var(--muted);font-size:14px;text-align:center}
+.status{font-size:12.5px;color:var(--muted);min-height:18px}
+a.file{color:var(--wine);font-weight:600;font-size:13.5px;overflow-wrap:anywhere}
+footer{margin-top:28px;font-size:12px;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){nav.tabs button{transition:background .15s,color .15s}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Adviento en Bohemia</h1>
+    <p>Český Krumlov, Praga y Dresde · 5–7 de diciembre de 2026</p>
+  </header>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <main id="app"></main>
+  <footer>Horarios y precios comprobados en septiembre–octubre de 2026. Lo marcado «confirmar» puede cambiar: revísalo unos días antes. Lo que marques o añadas aquí se guarda<span id=where> en tu cuenta y lo verás igual en el móvil y en el ordenador</span>.</footer>
+</div>
+
+<script>
+/* ---------- Datos ---------- */
+// [hora, nombre, horario, precio, prioridad(1 imprescindible,2 si hay tiempo,3 opcional,0 de paso), cómo llegar, qué hacer, destino Maps, modo, entrada?]
+const DAYS={
+krumlov:{tab:'Krumlov',date:'2026-12-05',label:'Sáb 5 dic',title:'Český Krumlov en un día',
+ lede:'Ida y vuelta en bus desde Praga. Castillo por la mañana, mercadillo iluminado y Mikuláš por la tarde.',
+ facts:[['Ida','Bus RegioJet 7:00 desde Praha Na Knížecí (metro Anděl) · llega ~9:40'],['Vuelta','Bus RegioJet 18:00 desde Český Krumlov · llega ~20:45'],['Luz','Amanece ~7:40 · anochece ~16:00'],['Moneda','Corona checa (CZK) · ~24,5 CZK = 1 €']],
+ warns:['<b>Confirma el bus de vuelta.</b> Una guía local dice que en invierno el último puede salir hacia las 17:00. Míralo en regiojet.com antes de comprar: si fuera así te perderías Mikuláš.','<b>Programa de Adviento preliminar.</b> Mikuláš figura a las 17:00 en la plaza; el programa con horas definitivas se publica en octubre en ckrumlov.info.'],
+ stops:[
+ ['06:30','Apartamento → Praha Na Knížecí','—','36 CZK',0,'Tranvía 9 (dirección Sídliště Řepy) desde la parada Hlavní nádraží hasta Anděl, unos 15 min. La estación de buses Na Knížecí está pegada a la salida del metro Anděl. Alternativa: metro C hasta Florenc y metro B hasta Anděl.','Billete de 30 min en la app PID Lítačka. Estate en el andén 10 min antes: el bus sale puntual.','Na Knížecí autobusové nádraží, Praha','transit',0],
+ ['07:00','Bus RegioJet a Český Krumlov','7:00 → ~9:40','~250 CZK (220–430)',1,'Bus amarillo directo, con asiento numerado. El andén se ve en las pantallas de Na Knížecí.','Si prefieres dormir más, el de las 8:00 llega ~10:40 y te deja una hora menos.','Český Krumlov autobusové nádraží','transit',1],
+ ['09:40','Llegada a la estación de autobuses','—','',0,'Desde la estación baja a pie hacia el casco histórico: 10 min cuesta abajo siguiendo los carteles «Centrum».','Desde la propia estación ya hay una primera vista del castillo.','Autobusové nádraží Český Krumlov','walking',0],
+ ['09:55','Mirador de Seminární zahrada','Siempre abierto','Gratis',1,'En la calle Horní, a la izquierda según bajas hacia la plaza, junto al Regionální muzeum. 10 min desde la estación.','La postal clásica: castillo, torre y meandro del Moldava. Con luz de mañana es cuando mejor sale.','Seminární zahrada, Český Krumlov','walking',0],
+ ['10:05','Regionální muzeum','9:00–12:00 y 12:30–17:00','~150 CZK (confirmar)',3,'Puerta con puerta con el mirador, en Horní 152.','Solo por la gran maqueta cerámica de la ciudad. Si vas justo, sáltalo.','Regionální muzeum v Českém Krumlově','walking',1],
+ ['10:15','Iglesia de San Vito','Confirmar','Gratis',2,'2 min bajando por Horní; la torre se ve desde el mirador.','Gótica, la segunda silueta de la ciudad. Visita breve si está abierta.','Kostel svatého Víta, Český Krumlov','walking',0],
+ ['10:30','Náměstí Svornosti y mercadillo (primer vistazo)','10:00–19:00','Gratis',1,'2 min desde San Vito, siguiendo Horní hasta el final.','Plaza principal con el árbol y los puestos. Un svařák para entrar en calor; volverás al anochecer.','Náměstí Svornosti, Český Krumlov','walking',0],
+ ['10:50','Lazebnický most (Puente del Barbero)','Siempre abierto','Gratis',1,'Sal de la plaza por la calle Radniční: 3 min hasta el puente de madera.','Vista del castillo desde abajo. Une el centro con el barrio de Latrán.','Lazebnický most, Český Krumlov','walking',0],
+ ['11:00','Latrán, Puerta Roja y foso de los osos','Patios abiertos todo el día','Gratis',2,'Cruza el puente y sube por la calle Latrán; a los 150 m, la Puerta Roja (Červená brána) a la izquierda da al primer patio. El foso está entre el primer y el segundo patio.','En invierno los osos no siempre se dejan ver.','Červená brána, Zámek Český Krumlov','walking',0],
+ ['11:15','Torre y Museo del castillo','9:00–15:30','280 CZK',1,'En el segundo patio, nada más cruzar el foso. La taquilla está en el mismo patio.','La mejor vista de la ciudad, desde la galería de la torre. El museo se recorre por libre. Hazlo por la mañana: cierra a las 15:30.','Zámecká věž, Český Krumlov','walking',1],
+ ['12:20','Patios III y IV','Abiertos todo el día','Gratis',1,'Sigue subiendo por el pasaje cubierto desde el segundo patio.','Fachadas con esgrafiados renacentistas. Los interiores del palacio están cerrados en invierno.','III. zámecké nádvoří, Český Krumlov','walking',0],
+ ['12:30','Puente de la Capa y mirador','Siempre abierto','Gratis',1,'A continuación del cuarto patio: el camino cruza por encima del puente de arcos.','Vista de todo el casco histórico desde la terraza. El jardín del castillo, más arriba, está cerrado en invierno: no merece subir.','Plášťový most, Český Krumlov','walking',0],
+ ['13:00','Comida','—','',1,'Deshaz el camino por los patios hasta Latrán (10 min) o cruza de vuelta al centro.','Reserva si puedes: es sábado de Adviento. Prueba la kulajda (sopa de setas y eneldo) o la carpa.','Latrán, Český Krumlov','walking',0],
+ ['14:15','Un museo, a elegir','Monasterios 10:30–18:00 · Seidel 9:00–17:00 · Schiele 10:00–18:00','~170–250 CZK (confirmar)',2,'Monasterios: en Latrán, 3 min desde la Puerta Roja. Egon Schiele: calle Široká 71, en el centro. Seidel: Linecká 272, al otro lado del río por el sur, 8 min desde la plaza.','Elige uno como mucho. En los Monasterios hay talleres y ambiente navideño los sábados. En Seidel las visitas empiezan a las horas en punto.','Kláštery Český Krumlov','walking',1],
+ ['15:15','Paseo por Široká, Dlouhá y Parkán','Siempre abierto','Gratis',1,'Son las calles entre la plaza y el río; Parkán es la que corre junto al agua frente al castillo.','Última media hora de luz. Callejea y busca la vista del castillo desde la orilla.','Parkán, Český Krumlov','walking',0],
+ ['16:15','Mercadillo iluminado','10:00–19:00','Gratis',1,'De vuelta a Náměstí Svornosti, 3 min desde Parkán.','Cena algo en los puestos, que cierran a las 19:00, y coge sitio para Mikuláš.','Náměstí Svornosti, Český Krumlov','walking',0],
+ ['17:00','Mikuláš, ángeles y diablos','17:00 (confirmar)','Gratis',1,'En el escenario de Náměstí Svornosti.','Solo el 5 de diciembre: San Nicolás llega a la plaza con ángeles y diablos. Es la razón para venir justo este día.','Náměstí Svornosti, Český Krumlov','walking',0],
+ ['17:35','Vuelta a la estación de autobuses','—','',0,'Sube por Horní y sigue los carteles «Autobusové nádraží»: 10–15 min cuesta arriba. Sal de la plaza a las 17:35 como tarde.','','Autobusové nádraží Český Krumlov','walking',0],
+ ['18:00','Bus RegioJet a Praga','18:00 → ~20:45','~250 CZK (220–430)',1,'Mismo andén de llegada. El de las 19:00 llega ~21:45 si quieres más margen.','Cómpralo junto con la ida: en Adviento se llenan.','Na Knížecí autobusové nádraží, Praha','transit',1],
+ ['20:45','Praha Na Knížecí → apartamento','—','36 CZK',0,'Tranvía 9 desde Anděl hasta Hlavní nádraží, o metro B hasta Florenc y metro C.','','Praha hlavní nádraží','transit',0]
+ ]},
+praga:{tab:'Praga',date:'2026-12-06',label:'Dom 6 dic',title:'Praga en un día',
+ lede:'Empieza en la Biblioteca de Strahov a la apertura, entradas por la mañana y mercadillos iluminados por la tarde.',
+ facts:[['Salida','A pie o en tranvía desde el apartamento, junto a Praha hlavní nádraží'],['Luz','Amanece ~7:45 · anochece ~16:00'],['Transporte','Billete PID de 30 min 36 CZK · 90 min 46 CZK · 24 h 140 CZK (app Lítačka)'],['Moneda','Corona checa (CZK) · ~24,5 CZK = 1 €']],
+ warns:['<b>Es domingo.</b> La Catedral de San Vito no suele abrir a visitas hasta el mediodía por las misas: dentro del castillo, deja la catedral para el final. Mikuláš solo sale el día 5, así que ya no está en esta ruta.','<b>Horarios de domingo por confirmar:</b> Iglesia de San Nicolás (Malá Strana) y mercadillo del Castillo (fechas de 2025).'],
+ stops:[
+ ['08:15','Hlavní nádraží → Pohořelec','—','46 CZK',0,'Tranvía 9 desde la parada Hlavní nádraží hasta Národní divadlo y cambio al 22 o 23 (dirección Bílá Hora) hasta Pohořelec. Unos 30 min. Alternativa: metro C a Muzeum, metro A a Malostranská y tranvía 22/23.','Billete de 90 min.','Pohořelec, Praha','transit',1],
+ ['08:50','Monasterio de Strahov: patio y mirador','Siempre abierto','Gratis',1,'Desde la parada Pohořelec, 3 min cuesta arriba; se entra por el portalón del monasterio.','Vistas de Praga desde la terraza bajo el monasterio. Así estás en la puerta de la biblioteca a las 9:00.','Strahovský klášter, Praha','walking',0],
+ ['09:00','Biblioteca de Strahov','9:00–17:00','180 CZK',1,'En el mismo patio; la taquilla está junto a la puerta.','Entra a la apertura para verla sin gente. Las salas se ven desde la puerta. Unos 30 min.','Strahovská knihovna, Praha','walking',1],
+ ['09:45','Loreta','10:00–17:00','280 CZK (opcional)',2,'5 min a pie cuesta abajo por Pohořelec hasta Loretánské náměstí.','El carillón suena a las 10:00 en punto y se oye gratis desde la plaza. Entrar es opcional.','Loreta, Praha','walking',1],
+ ['10:10','Hradčanské náměstí y mirador de la rampa','Siempre abierto','Gratis',1,'5 min por la calle Loretánská, todo recto.','Panorámica de Praga antes de entrar al castillo. Control de seguridad en la puerta principal.','Hradčanské náměstí, Praha','walking',0],
+ ['10:30','Castillo de Praga: circuito','9:00–16:00 · catedral desde ~12:00 (domingo)','450 CZK',1,'Entrada por la Puerta de Matías, en la misma plaza. Las taquillas están en el segundo patio.','Orden para un domingo: Antiguo Palacio Real, Basílica de San Jorge y Callejón del Oro primero; la Catedral de San Vito al final, cuando abra. Unas 2 h.','Pražský hrad, Praha','walking',1],
+ ['11:30','Mercadillo del Castillo','9:00–21:00 (datos 2025)','Gratis',1,'Dentro del recinto, en Jiřské náměstí, entre la catedral y San Jorge.','Artesanía checa. Fechas de 2026 por confirmar.','Jiřské náměstí, Pražský hrad','walking',0],
+ ['12:30','Escaleras Viejas del Castillo','Siempre abierto','Gratis',0,'Sal por el extremo este del castillo, pasado el Callejón del Oro, y baja las escaleras hasta Malostranská.','Bajada con vistas sobre los tejados de Malá Strana.','Staré zámecké schody, Praha','walking',0],
+ ['12:45','Comida en Malá Strana','—','',1,'Desde el pie de las escaleras, 8 min por Valdštejnská y Tomášská hasta Malostranské náměstí.','Zona de Malostranské náměstí y calle Nerudova. Svíčková o guláš.','Malostranské náměstí, Praha','walking',0],
+ ['13:45','Iglesia de San Nicolás (Malá Strana)','Confirmar en domingo','150 CZK (opcional)',3,'En la propia Malostranské náměstí.','Barroco. Solo si sobra tiempo.','Kostel svatého Mikuláše, Malá Strana, Praha','walking',1],
+ ['14:00','Kampa: mercadillo y Muro de Lennon','10:00–20:00','Gratis',2,'6 min por la calle Mostecká; justo antes del puente, baja las escaleras a Na Kampě. El Muro de Lennon está a 2 min, en Velkopřevorské náměstí.','Mercadillo pequeño, de comida y bebida tradicional.','Na Kampě, Praha','walking',0],
+ ['14:30','Puente de Carlos','Siempre abierto','Gratis',1,'Sube de nuevo las escaleras desde Kampa.','Crúzalo hacia la Ciudad Vieja.','Karlův most, Praha','walking',0],
+ ['14:45','Torre del Puente de la Ciudad Vieja','10:00–19:30','250 CZK (opcional)',2,'Al final del puente, lado Ciudad Vieja.','138 escalones. Vistas del puente y del castillo con luz de día.','Staroměstská mostecká věž, Praha','walking',1],
+ ['15:00','Klementinum','9:00–20:00, visita guiada','380 CZK (opcional)',3,'Cruzando la calle desde la torre, en Křižovnické náměstí.','Solo si quieres una segunda biblioteca.','Klementinum, Praha','walking',1],
+ ['15:20','Belenes en la Capilla de Belén','9:00–18:00 (datos 2025)','140 CZK (opcional)',2,'5 min hacia el sur por la calle Liliová hasta Betlémské náměstí.','Más de 200 belenes, uno mecánico. Fechas de 2026 por confirmar.','Betlémská kaple, Praha','walking',1],
+ ['16:00','Mercadillo de la Plaza de la Ciudad Vieja','10:00–22:00','Gratis',1,'7 min por Husova y Jilská hasta Malé náměstí, que desemboca en la plaza.','El mayor de Praga: árbol de 26 m, belén con animales vivos y plataforma mirador.','Staroměstské náměstí, Praha','walking',0],
+ ['16:30','Luces del árbol de Navidad','Cada hora, 16:30–21:30','Gratis',1,'En la misma plaza.','Espectáculo de luz y música. El de las 16:30 ya luce.','Staroměstské náměstí, Praha','walking',0],
+ ['17:00','Reloj Astronómico y Torre del Ayuntamiento','9:00–20:00','350 CZK',1,'Esquina suroeste de la plaza.','Apóstoles a las 17:00 en punto, gratis. Luego sube a la torre: la mejor vista del mercadillo iluminado.','Staroměstský orloj, Praha','walking',1],
+ ['17:45','Havelské tržiště','Domingo 8:00–18:30','Gratis',2,'3 min hacia el sur por la calle Melantrichova.','Puestos navideños. En domingo cierra a las 18:30.','Havelské tržiště, Praha','walking',0],
+ ['18:00','Metro A: Můstek → Náměstí Míru','—','36 CZK',2,'Můstek está a 3 min de Havelská. Línea A dirección Depo Hostivař, 2 paradas.','Billete de 30 min. Solo si vas a Náměstí Míru.','Náměstí Míru, Praha','transit',1],
+ ['18:10','Mercadillo de Náměstí Míru','10:00–19:00','Gratis',2,'A la salida del metro, delante de la basílica de Santa Ludmila.','El favorito de los locales. Cierra pronto: ve antes que Václavské.','Náměstí Míru, Praha','walking',0],
+ ['19:00','Mercadillo de la Plaza de Wenceslao','10:00–22:00','Gratis',1,'Metro A una parada hasta Muzeum, o 12 min a pie.','Pista de hielo, belén, herrero y árbol de 15 m.','Václavské náměstí, Praha','walking',0],
+ ['19:45','Mercadillo de Náměstí Republiky','10:00–20:00','Gratis',3,'Desde la parte baja de Václavské (Můstek), 10 min por la calle Na Příkopě.','Cierra a las 20:00, solo si vas sobrado. Fachada modernista del Obecní dům.','Náměstí Republiky, Praha','walking',0],
+ ['20:15','Vuelta al apartamento','—','',0,'7 min a pie desde lo alto de Václavské náměstí (Muzeum), o 10 min desde Náměstí Republiky.','','Praha hlavní nádraží','walking',0]
+ ]},
+dresde:{tab:'Dresde',date:'2026-12-07',label:'Lun 7 dic',title:'Dresde: Neustadt y Altstadt',
+ lede:'De Neustadt al Augustusbrücke, casco histórico y vuelta a la estación por los mercadillos.',
+ facts:[['Ida y vuelta','Tren directo Praha hl.n. – Dresden Hbf, unas 2 h 15 (horarios y billetes en cd.cz o bahn.de; sin confirmar)'],['Estación','Dresden Hauptbahnhof está a 10 min a pie del centro'],['Moneda','Euro']],
+ warns:[],
+ stops:[
+ ['','Kunsthofpassage','Patios todo el día · tiendas ~10:00–19:00, domingos cerradas','Gratis',3,'Está arriba del todo en Neustadt, a 1 h a pie de la estación. En transporte público: Hauptbahnhof Nord → Diakonissenkrankenhaus, unos 20 min, y desde ahí unos minutos a pie.','Patios artísticos. Se puede ahorrar perfectamente si vas justo.','Kunsthofpassage, Dresden','transit',0],
+ ['','Pfunds Molkerei','Lu–Sá 10:00–18:00 · domingos de Adviento 10:00–15:00','Gratis',3,'A 3 min a pie del Kunsthofpassage, en Bautzner Straße 79.','Lechería histórica cubierta de azulejos. Hay un Rewe al lado.','Pfunds Molkerei, Dresden','walking',0],
+ ['','Caballo Dorado (Goldener Reiter)','Siempre','Gratis',3,'Unos 20 min a pie por Bautzner Straße y Hauptstraße hasta Neustädter Markt, al pie del puente.','Parada breve ante la estatua.','Goldener Reiter, Dresden','walking',0],
+ ['','Augustusmarkt','Lu–Ju 11–21 · Vi 11–22 · Sá 10–22 · Do 10–21','Gratis',2,'En la misma Hauptstraße, entre Albertplatz y el Caballo Dorado: lo cruzas de camino.','Mercadillo de Neustadt, 25 nov – 3 ene.','Augustusmarkt, Hauptstraße, Dresden','walking',0],
+ ['','Puente de Augusto','Siempre','Gratis',0,'Sale de Neustädter Markt, junto al Caballo Dorado.','Crúzalo hacia la Altstadt: la vista del casco histórico es la del cuadro de Canaletto.','Augustusbrücke, Dresden','walking',0],
+ ['','Ópera Semper','Exterior siempre · visitas según programa','Exterior gratis · visita 16 €',1,'Al cruzar el puente, a la derecha: Theaterplatz.','Contempla el edificio y la plaza.','Semperoper, Dresden','walking',1],
+ ['','Zwinger','Patio ~6:00–20:00 · museos 10/11–17 · LUNES CERRADO','Patio gratis · museos 18 €',1,'Pegado a Theaterplatz, por la Galería Semper.','Recorre patios y jardines. El ticket incluye Pinacoteca, Porcelana y Salón Matemático-Físico.','Zwinger, Dresden','walking',1],
+ ['','Mercado romántico de Taschenberg','Lu–Ju y Do 11–20 · Vi–Sá 11–21','Gratis',2,'Entre el Zwinger y el Palacio Real, 2 min.','27 nov – 24 dic.','Taschenbergpalais, Dresden','walking',0],
+ ['','Castillo de Dresde (Residenzschloss)','10:00–17:00 · MARTES CERRADO','Exterior gratis · 18 € · Bóveda Verde histórica 18 € con hora',1,'Al lado del Taschenberg.','La Bóveda Verde histórica se agota: reserva online.','Residenzschloss, Dresden','walking',1],
+ ['','Mercado medieval del Stallhof','11:00–21:30','Gratis',2,'En el patio del Palacio Real; se entra desde Schlossplatz o Augustusstraße.','25 nov – 23 dic.','Stallhof, Dresden','walking',0],
+ ['','Desfile de los Príncipes (Fürstenzug)','Siempre','Gratis',1,'Es el muro exterior del Stallhof, en Augustusstraße.','Mural de porcelana de 100 m.','Fürstenzug, Dresden','walking',0],
+ ['','Catedral (Hofkirche)','Lu–Ju y Sá 10–17 · Vi 13–17 · Do 12–16','Gratis',1,'En Schlossplatz, al final del Fürstenzug.','Sin visita durante las misas.','Katholische Hofkirche, Dresden','walking',0],
+ ['','Schlossplatz','Siempre','Gratis',1,'Delante de la Hofkirche.','Plaza histórica al pie de la Terraza de Brühl.','Schlossplatz, Dresden','walking',0],
+ ['','Frauenkirche','Iglesia ~10–18 con pausas · cúpula Lu–Sá 10–16, Do 13–16','Iglesia gratis · cúpula 12 €',1,'3 min por Augustusstraße hasta Neumarkt.','La cúpula no sube con hielo o viento fuerte.','Frauenkirche, Dresden','walking',1],
+ ['','Mercados de la Frauenkirche y Neumarkt','10/11–21/22','Gratis',2,'Alrededor de la iglesia, en Neumarkt.','Dos mercadillos pegados: combínalos.','Neumarkt, Dresden','walking',0],
+ ['','Terraza de Brühl','Siempre','Gratis',1,'Por Münzgasse, detrás de la Frauenkirche, o por la escalinata de Schlossplatz.','Paseo con vistas al Elba.','Brühlsche Terrasse, Dresden','walking',0],
+ ['','Albertinum','Ma–Do 11:00–17:00 · LUNES CERRADO','14 €',1,'En el extremo este de la terraza.','Entra solo si has reservado tiempo para el museo.','Albertinum, Dresden','walking',1],
+ ['','Yenidze y Dresdner Hüttenzauber','Hüttenzauber 17:00–24:00','Gratis',3,'Desvío: 10 min hacia el oeste por Wilsdruffer Straße hasta Postplatz; el Hüttenzauber está en Ostra-Allee 18 y la Yenidze unos 10 min más allá.','No he encontrado mercadillo en Postplatz para 2026; el más cercano es el Hüttenzauber, nocturno.','Dresdner Hüttenzauber, Ostra-Allee 18, Dresden','walking',0],
+ ['','Iglesia de la Santa Cruz (Kreuzkirche)','Torre Lu–Vi 10–18 · Sá 10–15 · Do 11–18','Iglesia gratis · torre 7 €',1,'En Altmarkt, 6 min desde Postplatz o 5 min desde Neumarkt.','Plataforma a 54 m justo encima del Striezelmarkt.','Kreuzkirche, Dresden','walking',1],
+ ['','Mercado de Prager Straße','Vi–Sá 10–21 · Do–Ju 11–20','Gratis',2,'Sale de Altmarkt hacia el sur, en dirección a la estación.','Noria, carrusel y pista de hielo.','Prager Straße, Dresden','walking',0],
+ ['','Striezelmarkt','10:00–21:00','Gratis',1,'En Altmarkt.','El mercadillo más antiguo de Alemania. Resérvale tiempo. Prueba el stollen.','Striezelmarkt, Altmarkt, Dresden','walking',0],
+ ['','Finn Village','12:00–21:00 (datos 2025)','Gratis',3,'Lado sur de la Altmarkt-Galerie, a 2 min del Striezelmarkt.','Mercado finlandés, de camino a la estación.','Altmarkt-Galerie, Dresden','walking',0],
+ ['','Vuelta a Dresden Hauptbahnhof','—','',0,'10 min a pie bajando toda Prager Straße.','','Dresden Hauptbahnhof','walking',0]
+ ]}
+};
+const EXTRA=[{id:'x-tren-ida',day:'dresde',name:'Tren Praga → Dresde',price:'confirmar'},{id:'x-tren-vuelta',day:'dresde',name:'Tren Dresde → Praga',price:'confirmar'},{id:'x-apto',day:'praga',name:'Apartamento en Praga',price:''}];
+const PRI={1:'Imprescindible',2:'Si hay tiempo',3:'Opcional',0:'De paso'};
+const WD=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],MO=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+
+/* ---------- Estado ---------- */
+const S={tab:'krumlov',done:{},tk:{},flights:[],cfg:{},only:false,canSave:false,canUpload:false,msg:'',editing:null};
+let db=null,assets=null,dirty=false;
+try{const t=localStorage.getItem('tab');if(t)S.tab=t}catch(e){}
+const h=location.hash.slice(1);if(['krumlov','praga','dresde','vuelos','entradas'].includes(h))S.tab=h;
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sid=(d,i)=>d[0]+(i+1);
+const maps=(q,m)=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q)+'&travelmode='+m;
+function fmtDate(iso){if(!iso)return'';const d=new Date(iso+'T12:00:00');return WD[d.getDay()][0].toUpperCase()+WD[d.getDay()].slice(1,3)+' '+d.getDate()+' '+MO[d.getMonth()]}
+function dayDate(k){return k==='dresde'?(S.cfg.dresde||DAYS[k].date):DAYS[k].date}
+function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function nowIndex(k){const D=DAYS[k];if(dayDate(k)!==todayISO())return-1;const d=new Date(),n=d.getHours()*60+d.getMinutes();let idx=-1;D.stops.forEach((s,i)=>{if(!s[0])return;const[a,b]=s[0].split(':').map(Number);if(a*60+b<=n)idx=i});return idx}
+
+/* ---------- Pintado ---------- */
+function tabs(){
+  const T=[['krumlov',DAYS.krumlov.label,'Krumlov'],['praga',DAYS.praga.label,'Praga'],['dresde',fmtDate(dayDate('dresde'))||'Por fijar','Dresde'],['vuelos','Ida y vuelta','Vuelos'],['entradas','Reservas','Entradas']];
+  document.getElementById('tabs').innerHTML=T.map(([k,sm,n])=>`<button role="tab" id="tab-${k}" data-tab="${k}" aria-selected="${S.tab===k}"><small>${esc(sm)}</small>${n}</button>`).join('');
+}
+function ticketChip(id){const t=S.tk[id];return t&&t.have?'<span class="chip ok">Entrada comprada</span>':''}
+function dayView(k){
+  const D=DAYS[k],ni=nowIndex(k),date=dayDate(k);
+  let warns=D.warns.slice();
+  if(k==='dresde'){
+    const wd=date?new Date(date+'T12:00:00').getDay():-1;
+    if(wd===1)warns.push('<b>Es lunes.</b> Los museos del Zwinger y el Albertinum están cerrados. El patio del Zwinger, las iglesias y todos los mercadillos abren.');
+    else if(wd===2)warns.push('<b>Es martes.</b> El Castillo de Dresde (Residenzschloss y Bóveda Verde) está cerrado.');
+    else if(wd<0)warns.push('<b>Elige el día.</b> Los lunes cierran los museos del Zwinger y el Albertinum; los martes, el Castillo. Los mercadillos abren a diario.');
+    warns.push('<b>Tren sin confirmar.</b> No he verificado horarios ni precios del tren Praga–Dresde: míralos en cd.cz o bahn.de.');
+  }
+  const stops=D.stops.map((s,i)=>{
+    const id=sid(k,i),[t,name,hrs,price,pri,how,what,q,mode,pay]=s;
+    if(S.only&&pri!==1&&pri!==0)return'';
+    const cls=[pri===1?'must':'',S.done[id]?'done':'',i===ni?'now':''].join(' ');
+    return `<li class="${cls}"><div class="t">${t||String(i+1).padStart(2,'0')}</div><div class="stop">
+      ${i===ni?'<div class="nowtag">Ahora</div>':''}
+      <div class="head"><h3 class="name">${esc(name)}</h3><input class="chk" type="checkbox" id="done-${id}" data-done="${id}" ${S.done[id]?'checked':''} aria-label="Hecho: ${esc(name)}"></div>
+      <div class="chips">${hrs&&hrs!=='—'?`<span class="chip h">${esc(hrs)}</span>`:''}${price?`<span class="chip ${pay?'pay':''}">${esc(price)}</span>`:''}${pri===1?'<span class="chip must">Imprescindible</span>':pri?`<span class="chip">${PRI[pri]}</span>`:''}${ticketChip(id)}</div>
+      <p class="how"><b>Cómo llegar</b>${esc(how)}</p>
+      ${what?`<p class="what"><b>Qué hacer</b>${esc(what)}</p>`:''}
+      <a class="map" href="${maps(q,mode)}" target="_blank" rel="noopener">Abrir ruta en Maps</a>
+    </div></li>`}).join('');
+  const total=D.stops.length,dn=D.stops.filter((s,i)=>S.done[sid(k,i)]).length;
+  return `<section class="panel"><div><h2>${esc(D.title)}</h2><p class="lede">${esc(k==='dresde'?(fmtDate(date)?fmtDate(date)+' de 2026':'Fecha por fijar'):fmtDate(date)+' de 2026')} · ${esc(D.lede)}</p></div>
+    <dl class="facts">${D.facts.map(f=>`<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join('')}</dl>
+    ${warns.map(w=>`<div class="warn">${w}</div>`).join('')}
+    <div class="tools">${k==='dresde'?`<label for="dresde-date">Día de Dresde <input type="date" id="dresde-date" value="${esc(date)}" min="2026-12-01" max="2026-12-31"></label>`:''}
+      <label for="only-${k}"><input type="checkbox" id="only-${k}" data-only ${S.only?'checked':''}> Solo imprescindibles</label><span>${dn} de ${total} hechas</span></div>
+    <ol class="day">${stops}</ol></section>`;
+}
+function fileBits(kind,id,o){
+  const link=o&&o.file?`<a class="file" href="${esc(fileUrl(o.file))}" target="_blank" rel="noopener">${esc(o.fname||'Ver archivo')}</a>`:'';
+  const up=S.canUpload?`<label class="btn" for="up-${id}">${o&&o.file?'Cambiar archivo':'Adjuntar PDF o foto'}</label><input type="file" id="up-${id}" data-up="${kind}:${id}" accept="application/pdf,image/*" hidden>`:'';
+  return link||up?`<div class="row">${link}${up}</div>`:'';
+}
+function ticketsView(){
+  let out=`<section class="panel"><div><h2>Entradas y reservas</h2><p class="lede">Todo lo que se paga. Marca lo que ya tengas comprado, apunta el localizador y adjunta el PDF o una captura para enseñarlo en la puerta.</p></div><div class="status">${esc(S.msg)}</div>`;
+  for(const k of ['krumlov','praga','dresde']){
+    const items=DAYS[k].stops.map((s,i)=>s[9]?{id:sid(k,i),name:s[1],price:s[3],hrs:s[2]}:null).filter(Boolean).concat(EXTRA.filter(e=>e.day===k));
+    out+=`<div class="grp">${DAYS[k].tab} · ${esc(fmtDate(dayDate(k))||'fecha por fijar')}</div>`;
+    out+=items.map(it=>{const t=S.tk[it.id]||{};return `<div class="card"><h3>${esc(it.name)}</h3>
+      <p class="meta">${[it.price,it.hrs&&it.hrs!=='—'?it.hrs:''].filter(Boolean).map(esc).join(' · ')}</p>
+      <div class="row"><button class="btn ${t.have?'on':''}" data-have="${it.id}" ${S.canSave?'':'disabled'}>${t.have?'Comprada':'Marcar como comprada'}</button></div>
+      <label class="field" for="ref-${it.id}">Localizador, hora reservada o notas<input id="ref-${it.id}" data-ref="${it.id}" value="${esc(t.ref||'')}" ${S.canSave?'':'disabled'} placeholder="Ej.: ABC123 · entrada 11:15"></label>
+      ${fileBits('tk',it.id,t)}</div>`}).join('');
+  }
+  return out+'</section>';
+}
+function flightForm(f){
+  f=f||{};const v=k=>esc(f[k]||'');
+  return `<form class="card" id="fform" data-id="${esc(f.id||'')}"><h3>${f.id?'Editar vuelo':'Añadir vuelo'}</h3>
+   <div class="row"><label class="field" for="f-tramo">Tramo<select id="f-tramo"><option ${f.tramo==='Vuelta'?'':'selected'}>Ida</option><option ${f.tramo==='Vuelta'?'selected':''}>Vuelta</option></select></label>
+   <label class="field" for="f-fecha">Fecha<input type="date" id="f-fecha" value="${v('fecha')}"></label></div>
+   <div class="row"><label class="field" for="f-vuelo">Aerolínea y nº de vuelo<input id="f-vuelo" value="${v('vuelo')}" placeholder="Ej.: Vueling VY8652"></label><label class="field" for="f-loc">Localizador<input id="f-loc" value="${v('loc')}" placeholder="Ej.: K7XQ2M"></label></div>
+   <div class="row"><label class="field" for="f-de">Sale de<input id="f-de" value="${v('de')}" placeholder="Ej.: Málaga (AGP)"></label><label class="field" for="f-sale">Hora de salida<input type="time" id="f-sale" value="${v('sale')}"></label></div>
+   <div class="row"><label class="field" for="f-a">Llega a<input id="f-a" value="${v('a')}" placeholder="Ej.: Praga (PRG)"></label><label class="field" for="f-llega">Hora de llegada<input type="time" id="f-llega" value="${v('llega')}"></label></div>
+   <label class="field" for="f-notas">Notas (terminal, asientos, equipaje)<textarea id="f-notas" rows="2">${v('notas')}</textarea></label>
+   <div class="row"><button class="btn pri" type="submit">Guardar vuelo</button>${f.id?'<button class="btn" type="button" data-cancel>Cancelar</button>':''}</div></form>`;
+}
+function flightsView(){
+  const fl=S.flights.slice().sort((a,b)=>(a.fecha+a.sale).localeCompare(b.fecha+b.sale));
+  const cards=fl.map(f=>S.editing===f.id?flightForm(f):`<div class="card"><p class="meta">${esc(f.tramo||'')} · ${esc(fmtDate(f.fecha))} · ${esc(f.vuelo||'')}</p>
+    <div class="flight"><div><div class="ap">${esc(f.de||'—')}</div><div class="tm">${esc(f.sale||'')}</div></div><div class="mid">→</div><div class="r"><div class="ap">${esc(f.a||'—')}</div><div class="tm">${esc(f.llega||'')}</div></div></div>
+    ${f.loc?`<p class="meta">Localizador <span class="loc">${esc(f.loc)}</span></p>`:''}${f.notas?`<p class="meta">${esc(f.notas)}</p>`:''}
+    ${fileBits('fl',f.id,f)}
+    <div class="row"><button class="btn" data-edit="${esc(f.id)}">Editar</button><button class="btn" data-del="${esc(f.id)}">${S.confirmDel===f.id?'Confirmar borrado':'Borrar'}</button></div></div>`).join('');
+  return `<section class="panel"><div><h2>Vuelos</h2><p class="lede">Ida y vuelta, con localizador y tarjeta de embarque a mano.</p></div><div class="status">${esc(S.msg)}</div>
+   ${fl.length?cards:'<div class="empty">Todavía no hay vuelos guardados. Añade el primero aquí abajo, o pásale a Claude los datos de la reserva.</div>'}
+   ${S.canSave?(S.editing?'':flightForm()):'<div class="warn">Para añadir vuelos, abre esta página con tu sesión de Claude iniciada.</div>'}
+   <div class="card"><h3>Del aeropuerto de Praga al apartamento</h3><p class="meta">El apartamento está junto a Praha hlavní nádraží. Abre la ruta en transporte público desde el aeropuerto y compra el billete PID de 90 min (46 CZK en la app Lítačka).</p><a class="map" href="${maps('Praha hlavní nádraží','transit')}" target="_blank" rel="noopener">Abrir ruta en Maps</a></div></section>`;
+}
+function render(){
+  const a=document.activeElement;
+  if(a&&a.closest&&a.closest('#app')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='file'){dirty=true;return}
+  dirty=false;tabs();
+  const app=document.getElementById('app');
+  app.innerHTML=S.tab==='vuelos'?flightsView():S.tab==='entradas'?ticketsView():dayView(S.tab);
+}
+function say(m){S.msg=m;const el=document.querySelector('.status');if(el)el.textContent=m}
+
+/* ---------- Guardado ---------- */
+let LOCAL=false;const BLOBS={};
+const IDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('viaje',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function idbPut(k,v){const d=await IDB();return new Promise((res,rej)=>{const t=d.transaction('files','readwrite');t.objectStore('files').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function idbAll(){const d=await IDB();return new Promise((res,rej)=>{const out={},t=d.transaction('files'),c=t.objectStore('files').openCursor();c.onsuccess=()=>{const x=c.result;if(x){out[x.key]=x.value;x.continue()}else res(out)};c.onerror=()=>rej(c.error)})}
+const fileUrl=id=>id&&id.startsWith('local-')?(BLOBS[id]||'#'):'/_blob/'+id;
+async function save(doc,data,okMsg){
+  if(LOCAL){try{localStorage.setItem('trip/'+doc,JSON.stringify(data));if(okMsg)say(okMsg);return true}catch(e){say('No se pudo guardar en este navegador.');return false}}
+  if(!db){say('No se puede guardar en esta vista.');return false}
+  try{await db.doc('trip/'+doc).set(data);if(okMsg)say(okMsg);return true}
+  catch(e){say(e&&e.code==='invalid_argument'?'No tienes permiso para guardar cambios.':'No se pudo guardar. Comprueba la conexión y repite.');return false}
+}
+const saveDone=()=>save('done',{m:S.done});
+const saveTk=m=>save('tickets',{m:S.tk},m);
+const saveFl=m=>save('flights',{items:S.flights},m);
+
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;S.tab=b.dataset.tab;S.msg='';S.editing=null;try{localStorage.setItem('tab',S.tab)}catch(_){}render();window.scrollTo(0,0)});
+const app=document.getElementById('app');
+app.addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.dataset.done!==undefined){if(t.checked)S.done[t.dataset.done]=true;else delete S.done[t.dataset.done];render();saveDone();return}
+  if(t.dataset.only!==undefined){S.only=t.checked;render();return}
+  if(t.id==='dresde-date'){S.cfg={...S.cfg,dresde:t.value};t.blur();render();save('config',S.cfg);return}
+  if(t.dataset.ref!==undefined){const id=t.dataset.ref;S.tk[id]={...(S.tk[id]||{}),ref:t.value.trim()};saveTk('Guardado.');return}
+  if(t.dataset.up){
+    const [kind,id]=t.dataset.up.split(':'),file=t.files&&t.files[0];if(!file||(!assets&&!LOCAL))return;
+    if(file.size>20*1024*1024){say('El archivo pesa más de 20 MB.');return}
+    say('Subiendo archivo…');
+    try{
+      let r;if(LOCAL){const lid='local-'+Date.now().toString(36);await idbPut(lid,file);BLOBS[lid]=URL.createObjectURL(file);r={id:lid}}else r=await assets.upload(file,file.type?undefined:{type:'application/pdf'});
+      if(kind==='tk'){S.tk[id]={...(S.tk[id]||{}),file:r.id,fname:file.name,have:true};await saveTk('Archivo guardado.')}
+      else{S.flights=S.flights.map(f=>f.id===id?{...f,file:r.id,fname:file.name}:f);await saveFl('Archivo guardado.')}
+      render();
+    }catch(err){say(err&&err.code==='unsupported_type'?'Ese tipo de archivo no se admite. Usa PDF, JPG o PNG.':'No se pudo subir el archivo. Repite en un momento.')}
+  }
+});
+app.addEventListener('focusout',()=>{if(dirty)setTimeout(render,0)});
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.have){const id=b.dataset.have,t=S.tk[id]||{};S.tk[id]={...t,have:!t.have};render();saveTk();return}
+  if(b.dataset.edit){S.editing=b.dataset.edit;S.confirmDel=null;render();return}
+  if(b.dataset.cancel!==undefined){S.editing=null;render();return}
+  if(b.dataset.del){const id=b.dataset.del;if(S.confirmDel!==id){S.confirmDel=id;render();return}S.confirmDel=null;S.flights=S.flights.filter(f=>f.id!==id);render();saveFl('Vuelo borrado.')}
+});
+app.addEventListener('submit',e=>{
+  if(e.target.id!=='fform')return;e.preventDefault();
+  const g=i=>document.getElementById(i).value.trim(),id=e.target.dataset.id||('f'+Date.now().toString(36));
+  const old=S.flights.find(f=>f.id===id)||{};
+  const f={...old,id,tramo:g('f-tramo'),fecha:g('f-fecha'),vuelo:g('f-vuelo'),loc:g('f-loc'),de:g('f-de'),sale:g('f-sale'),a:g('f-a'),llega:g('f-llega'),notas:g('f-notas')};
+  if(!f.de&&!f.a&&!f.vuelo){say('Escribe al menos el vuelo o los aeropuertos.');return}
+  S.flights=S.flights.filter(x=>x.id!==id).concat(f);S.editing=null;document.activeElement&&document.activeElement.blur();render();saveFl('Vuelo guardado.');
+});
+
+render();
+async function localMode(){
+  LOCAL=true;S.canSave=true;S.canUpload=true;const w=document.getElementById('where');if(w)w.textContent=' en este navegador: en otro móvil u ordenador no aparecerá';
+  const rd=k=>{try{return JSON.parse(localStorage.getItem('trip/'+k)||'{}')}catch(e){return{}}};
+  S.done=rd('done').m||{};S.tk=rd('tickets').m||{};S.flights=rd('flights').items||[];S.cfg=rd('config');
+  render();
+  try{const all=await idbAll();for(const k in all)BLOBS[k]=URL.createObjectURL(all[k]);render()}catch(e){S.canUpload=false;render()}
+}
+(async()=>{
+  if(!window.claude||!window.claude.use){localMode();return}
+  db=await window.claude.use('db');
+  if(!db)return;
+  S.canSave=true;
+  const sub=(doc,fn)=>db.doc('trip/'+doc).onSnapshot(s=>{fn(s.exists?(s.data()||{}):{});render()},()=>{});
+  sub('done',d=>{S.done={...(d.m||{})}});
+  sub('tickets',d=>{S.tk=JSON.parse(JSON.stringify(d.m||{}))});
+  sub('flights',d=>{S.flights=JSON.parse(JSON.stringify(d.items||[]))});
+  sub('config',d=>{S.cfg={...d}});
+  render();
+  assets=await window.claude.use('assets');
+  if(assets){S.canUpload=true;render()}
+})();
+</script>
+
+</body></html>
