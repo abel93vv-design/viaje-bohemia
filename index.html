@@ -1,5 +1,5 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#8B1E3F"><meta name="robots" content="noindex"></head><body>
-<title>Adviento en Bohemia</title>
+<title>Viaje a Bohemia</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:wght@500;600&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
 /* Layout: una columna para móvil; barra de días fija arriba; cada día es un horario de estación (hora en mono a la izquierda, raíl, parada a la derecha). */
@@ -83,6 +83,22 @@ a.map{display:inline-block;margin-top:8px;font-size:13px;font-weight:600;color:v
 .flight .mid{color:var(--muted);font-family:var(--mono);font-size:12px;text-align:center}
 .flight .r{text-align:right}
 .loc{font-family:var(--mono);font-weight:600;font-size:15px;letter-spacing:.06em;user-select:all}
+.chk-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.chk-list li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);min-width:0}
+.chk-list li:last-child{border-bottom:0}
+.chk-list label{flex:1;display:flex;gap:10px;align-items:center;cursor:pointer;min-width:0;font-size:14.5px;overflow-wrap:anywhere}
+.chk-list input[type=checkbox]{width:22px;height:22px;flex:0 0 auto;accent-color:var(--spruce);margin:0}
+.chk-list li.ok label{color:var(--muted);text-decoration:line-through}
+.x{flex:0 0 auto;font:inherit;font-size:18px;line-height:1;width:32px;height:32px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer}
+.x:hover{border-color:var(--line);color:var(--wine)}
+.addrow{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.addrow input,.addrow select{flex:1 1 150px;min-width:0;font:inherit;font-size:15px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+details.carry{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+details.carry summary{cursor:pointer;font-weight:700;font-size:15px;display:flex;justify-content:space-between;gap:10px;list-style:none}
+details.carry summary::-webkit-details-marker{display:none}
+details.carry summary span{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--muted)}
+details.carry[open] summary{margin-bottom:6px}
+.bar{height:6px;border-radius:99px;background:var(--sunk);overflow:hidden}.bar i{display:block;height:100%;background:var(--spruce)}
 .empty{border:1px dashed var(--line);border-radius:10px;padding:18px 14px;color:var(--muted);font-size:14px;text-align:center}
 .status{font-size:12.5px;color:var(--muted);min-height:18px}
 a.file{color:var(--wine);font-weight:600;font-size:13.5px;overflow-wrap:anywhere}
@@ -92,8 +108,8 @@ footer{margin-top:28px;font-size:12px;color:var(--muted)}
 
 <div class="wrap">
   <header class="top">
-    <h1>Adviento en Bohemia</h1>
-    <p>Český Krumlov, Praga y Dresde · 5–7 de diciembre de 2026</p>
+    <h1>Viaje a Bohemia</h1>
+    <p>Praga, Český Krumlov y Dresde · 4–8 de diciembre de 2026</p>
   </header>
   <nav class="tabs" role="tablist" id="tabs"></nav>
   <main id="app"></main>
@@ -104,10 +120,24 @@ footer{margin-top:28px;font-size:12px;color:var(--muted)}
 /* ---------- Datos ---------- */
 // [hora, nombre, horario, precio, prioridad(1 imprescindible,2 si hay tiempo,3 opcional,0 de paso), cómo llegar, qué hacer, destino Maps, modo, entrada?]
 const DAYS={
+praga0:{tab:'Llegada',date:'2026-12-04',label:'Vie 4 dic',title:'Llegada a Praga',
+ lede:'Aterrizaje a las 20:50, bus a la estación central, compra para el desayuno y, si quedan fuerzas, un paseo nocturno hasta el Puente de Carlos.',
+ facts:[['Llegada','Vuelo con aterrizaje a las 20:50 en el aeropuerto de Praga (PRG)'],['Al apartamento','Bus Airport Express (AE) hasta Praha hlavní nádraží, unos 35 min; el apartamento está al lado'],['Compra','Billa dentro de la estación, abierto hasta las 23:00'],['Moneda','Corona checa (CZK) · ~24,5 CZK = 1 €']],
+ warns:['<b>El último AE sale hacia las 22:00</b> (según una guía no oficial; confírmalo). Si el vuelo se retrasa y lo pierdes: trolebús 59 hasta Nádraží Veleslavín, metro A hasta Muzeum y metro C hasta Hlavní nádraží, unos 50 min con billete PID de 90 min (46 CZK). O un VTC con la app de Bolt o Uber.','<b>Ten a mano las instrucciones de entrada del apartamento</b> (dirección, código o llaves): a esas horas no suele haber nadie para recibirte.'],
+ stops:[
+ ['20:50','Aterrizaje en Praga','—','',0,'Los vuelos desde España (zona Schengen) suelen llegar a la Terminal 2. No hay control de pasaportes, pero lleva el DNI a mano.','Recoge las maletas y sigue los carteles «Public transport / Airport Express».','Letiště Václava Havla Praha Terminal 2','transit',0],
+ ['21:30','Bus Airport Express (AE) a la estación central','Cada 30 min, último ~22:00 (confirmar)','100 CZK (confirmar)',1,'La parada AE está a la salida de las terminales. Se paga al conductor. Va directo hasta Praha hlavní nádraží en unos 35 min.','Si sales rápido puedes coger el de las 21:00; si no, el de las 21:30. El de las 22:00 es el último.','Praha hlavní nádraží','transit',1],
+ ['22:05','Compra en Billa (dentro de la estación)','Viernes 6:00–23:00','',1,'Está dentro de Praha hlavní nádraží, en el lado de la calle Wilsonova: según bajas del AE, entra a la estación y sigue los carteles. Alternativa al lado: Albert, Wilsonova 80, también hasta las 23:00.','Hazla antes de ir al apartamento porque cierra a las 23:00. Para el desayuno del sábado: pan, fruta, yogur, café, agua y algo para llevar en el bus a Krumlov (sales a las 6:30).','Billa, Praha hlavní nádraží','walking',0],
+ ['22:35','Llegada al apartamento','—','',1,'Unos minutos a pie desde la estación.','Deja las maletas y la compra. Si estáis cansados, quedaos aquí: mañana el bus a Krumlov sale a las 7:00.','Praha hlavní nádraží','walking',0],
+ ['22:50','Paseo nocturno: Plaza de Wenceslao','Siempre abierta','Gratis',3,'7 min a pie desde la estación hasta lo alto de la plaza, junto al Museo Nacional.','Los puestos del mercadillo ya habrán cerrado (cierran a las 22:00), pero la plaza está iluminada y con el árbol puesto.','Václavské náměstí, Praha','walking',0],
+ ['23:10','Plaza de la Ciudad Vieja de noche','Siempre abierta','Gratis',3,'Baja toda la Plaza de Wenceslao hasta Můstek y sigue por la calle Melantrichova, unos 10 min.','La iglesia de Týn y el Ayuntamiento iluminados y la plaza casi vacía. El árbol puede seguir encendido; el espectáculo de luces es solo hasta las 21:30.','Staroměstské náměstí, Praha','walking',0],
+ ['23:25','Puente de Carlos de noche','Siempre abierto','Gratis',3,'Por la calle Karlova, unos 8 min.','La mejor hora para verlo: sin gente y con el castillo iluminado al fondo.','Karlův most, Praha','walking',0],
+ ['23:45','Vuelta al apartamento','—','',0,'Unos 25 min a pie por Národní y la Plaza de Wenceslao, o tranvía 9 desde Národní divadlo hasta Hlavní nádraží si aún pasa (después de medianoche solo hay tranvías nocturnos).','A dormir: el sábado toca madrugar.','Praha hlavní nádraží','walking',0]
+ ]},
 krumlov:{tab:'Krumlov',date:'2026-12-05',label:'Sáb 5 dic',title:'Český Krumlov en un día',
  lede:'Ida y vuelta en bus desde Praga. Castillo por la mañana, mercadillo iluminado y Mikuláš por la tarde.',
- facts:[['Ida','Bus RegioJet 7:00 desde Praha Na Knížecí (metro Anděl) · llega ~9:40'],['Vuelta','Bus RegioJet 18:00 desde Český Krumlov · llega ~20:45'],['Luz','Amanece ~7:40 · anochece ~16:00'],['Moneda','Corona checa (CZK) · ~24,5 CZK = 1 €']],
- warns:['<b>Confirma el bus de vuelta.</b> Una guía local dice que en invierno el último puede salir hacia las 17:00. Míralo en regiojet.com antes de comprar: si fuera así te perderías Mikuláš.','<b>Programa de Adviento preliminar.</b> Mikuláš figura a las 17:00 en la plaza; el programa con horas definitivas se publica en octubre en ckrumlov.info.'],
+ facts:[['Ida','Bus RegioJet 7:00 desde Praha Na Knížecí (metro Anděl) · llega ~9:40'],['Vuelta','Bus RegioJet 19:00 desde Český Krumlov · llega ~21:45'],['Luz','Amanece ~7:40 · anochece ~16:00'],['Moneda','Corona checa (CZK) · ~24,5 CZK = 1 €']],
+ warns:['<b>Confirma el bus de vuelta.</b> Una guía local dice que en invierno el último puede salir hacia las 17:00. Comprueba en regiojet.com que el de las 19:00 circula el sábado 5 antes de comprar: si no, el plan B es el de las 18:00 o el tren.','<b>Programa de Adviento preliminar.</b> Mikuláš figura a las 17:00 en la plaza; el programa con horas definitivas se publica en octubre en ckrumlov.info.'],
  stops:[
  ['06:30','Apartamento → Praha Na Knížecí','—','36 CZK',0,'Tranvía 9 (dirección Sídliště Řepy) desde la parada Hlavní nádraží hasta Anděl, unos 15 min. La estación de buses Na Knížecí está pegada a la salida del metro Anděl. Alternativa: metro C hasta Florenc y metro B hasta Anděl.','Billete de 30 min en la app PID Lítačka. Estate en el andén 10 min antes: el bus sale puntual.','Na Knížecí autobusové nádraží, Praha','transit',0],
  ['07:00','Bus RegioJet a Český Krumlov','7:00 → ~9:40','~250 CZK (220–430)',1,'Bus amarillo directo, con asiento numerado. El andén se ve en las pantallas de Na Knížecí.','Si prefieres dormir más, el de las 8:00 llega ~10:40 y te deja una hora menos.','Český Krumlov autobusové nádraží','transit',1],
@@ -124,106 +154,122 @@ krumlov:{tab:'Krumlov',date:'2026-12-05',label:'Sáb 5 dic',title:'Český Kruml
  ['13:00','Comida','—','',1,'Deshaz el camino por los patios hasta Latrán (10 min) o cruza de vuelta al centro.','Reserva si puedes: es sábado de Adviento. Prueba la kulajda (sopa de setas y eneldo) o la carpa.','Latrán, Český Krumlov','walking',0],
  ['14:15','Un museo, a elegir','Monasterios 10:30–18:00 · Seidel 9:00–17:00 · Schiele 10:00–18:00','~170–250 CZK (confirmar)',2,'Monasterios: en Latrán, 3 min desde la Puerta Roja. Egon Schiele: calle Široká 71, en el centro. Seidel: Linecká 272, al otro lado del río por el sur, 8 min desde la plaza.','Elige uno como mucho. En los Monasterios hay talleres y ambiente navideño los sábados. En Seidel las visitas empiezan a las horas en punto.','Kláštery Český Krumlov','walking',1],
  ['15:15','Paseo por Široká, Dlouhá y Parkán','Siempre abierto','Gratis',1,'Son las calles entre la plaza y el río; Parkán es la que corre junto al agua frente al castillo.','Última media hora de luz. Callejea y busca la vista del castillo desde la orilla.','Parkán, Český Krumlov','walking',0],
- ['16:15','Mercadillo iluminado','10:00–19:00','Gratis',1,'De vuelta a Náměstí Svornosti, 3 min desde Parkán.','Cena algo en los puestos, que cierran a las 19:00, y coge sitio para Mikuláš.','Náměstí Svornosti, Český Krumlov','walking',0],
+ ['16:15','Mercadillo iluminado','10:00–19:00','Gratis',1,'De vuelta a Náměstí Svornosti, 3 min desde Parkán.','Coge sitio para Mikuláš y prueba un svařák.','Náměstí Svornosti, Český Krumlov','walking',0],
  ['17:00','Mikuláš, ángeles y diablos','17:00 (confirmar)','Gratis',1,'En el escenario de Náměstí Svornosti.','Solo el 5 de diciembre: San Nicolás llega a la plaza con ángeles y diablos. Es la razón para venir justo este día.','Náměstí Svornosti, Český Krumlov','walking',0],
- ['17:35','Vuelta a la estación de autobuses','—','',0,'Sube por Horní y sigue los carteles «Autobusové nádraží»: 10–15 min cuesta arriba. Sal de la plaza a las 17:35 como tarde.','','Autobusové nádraží Český Krumlov','walking',0],
- ['18:00','Bus RegioJet a Praga','18:00 → ~20:45','~250 CZK (220–430)',1,'Mismo andén de llegada. El de las 19:00 llega ~21:45 si quieres más margen.','Cómpralo junto con la ida: en Adviento se llenan.','Na Knížecí autobusové nádraží, Praha','transit',1],
- ['20:45','Praha Na Knížecí → apartamento','—','36 CZK',0,'Tranvía 9 desde Anděl hasta Hlavní nádraží, o metro B hasta Florenc y metro C.','','Praha hlavní nádraží','transit',0]
+ ['17:30','Cena en el mercadillo','10:00–19:00','',1,'En la misma Náměstí Svornosti.','Los puestos cierran a las 19:00: cena con calma entre las 17:30 y las 18:20 (klobása, bramborák, trdelník).','Náměstí Svornosti, Český Krumlov','walking',0],
+ ['18:30','Vuelta a la estación de autobuses','—','',0,'Sube por Horní y sigue los carteles «Autobusové nádraží»: 10–15 min cuesta arriba. Sal de la plaza a las 18:30 como tarde.','','Autobusové nádraží Český Krumlov','walking',0],
+ ['19:00','Bus RegioJet a Praga','19:00 → ~21:45','~250 CZK (220–430)',1,'Mismo andén de llegada.','Cómpralo junto con la ida: en Adviento se llenan.','Na Knížecí autobusové nádraží, Praha','transit',1],
+ ['21:45','Praha Na Knížecí → apartamento','—','36 CZK',0,'Tranvía 9 desde Anděl hasta Hlavní nádraží, o metro B hasta Florenc y metro C.','','Praha hlavní nádraží','transit',0]
  ]},
 praga:{tab:'Praga',date:'2026-12-06',label:'Dom 6 dic',title:'Praga en un día',
- lede:'Empieza en la Biblioteca de Strahov a la apertura, entradas por la mañana y mercadillos iluminados por la tarde.',
+ lede:'Empieza a las 8:00 en el Callejón del Oro, gratis y vacío, sigue en la Biblioteca de Strahov a la apertura, entradas por la mañana y mercadillos iluminados por la tarde.',
  facts:[['Salida','A pie o en tranvía desde el apartamento, junto a Praha hlavní nádraží'],['Luz','Amanece ~7:45 · anochece ~16:00'],['Transporte','Billete PID de 30 min 36 CZK · 90 min 46 CZK · 24 h 140 CZK (app Lítačka)'],['Moneda','Corona checa (CZK) · ~24,5 CZK = 1 €']],
  warns:['<b>Es domingo.</b> La Catedral de San Vito no suele abrir a visitas hasta el mediodía por las misas: dentro del castillo, deja la catedral para el final. Mikuláš solo sale el día 5, así que ya no está en esta ruta.','<b>Horarios de domingo por confirmar:</b> Iglesia de San Nicolás (Malá Strana) y mercadillo del Castillo (fechas de 2025).'],
  stops:[
- ['08:15','Hlavní nádraží → Pohořelec','—','46 CZK',0,'Tranvía 9 desde la parada Hlavní nádraží hasta Národní divadlo y cambio al 22 o 23 (dirección Bílá Hora) hasta Pohořelec. Unos 30 min. Alternativa: metro C a Muzeum, metro A a Malostranská y tranvía 22/23.','Billete de 90 min.','Pohořelec, Praha','transit',1],
- ['08:50','Monasterio de Strahov: patio y mirador','Siempre abierto','Gratis',1,'Desde la parada Pohořelec, 3 min cuesta arriba; se entra por el portalón del monasterio.','Vistas de Praga desde la terraza bajo el monasterio. Así estás en la puerta de la biblioteca a las 9:00.','Strahovský klášter, Praha','walking',0],
+ ['07:25','Hlavní nádraží → Pražský hrad','—','46 CZK',0,'Tranvía 9 desde la parada Hlavní nádraží hasta Národní divadlo y cambio al 22 o 23 (dirección Bílá Hora) hasta la parada Pražský hrad. Unos 30 min. Alternativa: metro C a Muzeum, metro A a Malostranská y tranvía 22/23.','Billete de 90 min: te cubre también el tranvía si luego lo coges hasta Pohořelec.','Pražský hrad tram stop, Praha','transit',1],
+ ['08:00','Callejón del Oro, gratis antes de las 9','Recinto desde las 6:00 · gratis hasta que abren los edificios (9:00)','Gratis',1,'Desde la parada Pražský hrad, cruza el Puente de la Pólvora (Prašný most) y entra por la puerta norte: control de seguridad, segundo patio, tercer patio junto a la catedral y baja por la calle Jiřská hasta el Callejón del Oro. Unos 10 min.','Lo ves vacío y sin pagar: a partir de las 9:00 solo se entra con la entrada del circuito. Las casitas interiores con exposición abren a las 9:00, pero la calle se recorre igual. Sal antes de las 9.','Zlatá ulička, Pražský hrad','walking',0],
+ ['08:35','Paseo a Strahov','Siempre abierto','Gratis',0,'Vuelve al primer patio, sal a Hradčanské náměstí y sigue por Loretánská hasta Pohořelec: unos 15–20 min, cuesta arriba al final. Si no quieres andar, tranvía 22/23 desde Pražský hrad hasta Pohořelec (incluido en el billete de 90 min).','Pasarás por delante de Loreta: volverás después.','Strahovský klášter, Praha','walking',0],
+ ['08:55','Monasterio de Strahov: patio y mirador','Siempre abierto','Gratis',1,'Desde Pohořelec, 3 min cuesta arriba; se entra por el portalón del monasterio.','Vistas de Praga desde la terraza bajo el monasterio, justo antes de que abra la biblioteca.','Strahovský klášter, Praha','walking',0],
  ['09:00','Biblioteca de Strahov','9:00–17:00','180 CZK',1,'En el mismo patio; la taquilla está junto a la puerta.','Entra a la apertura para verla sin gente. Las salas se ven desde la puerta. Unos 30 min.','Strahovská knihovna, Praha','walking',1],
  ['09:45','Loreta','10:00–17:00','280 CZK (opcional)',2,'5 min a pie cuesta abajo por Pohořelec hasta Loretánské náměstí.','El carillón suena a las 10:00 en punto y se oye gratis desde la plaza. Entrar es opcional.','Loreta, Praha','walking',1],
  ['10:10','Hradčanské náměstí y mirador de la rampa','Siempre abierto','Gratis',1,'5 min por la calle Loretánská, todo recto.','Panorámica de Praga antes de entrar al castillo. Control de seguridad en la puerta principal.','Hradčanské náměstí, Praha','walking',0],
- ['10:30','Castillo de Praga: circuito','9:00–16:00 · catedral desde ~12:00 (domingo)','450 CZK',1,'Entrada por la Puerta de Matías, en la misma plaza. Las taquillas están en el segundo patio.','Orden para un domingo: Antiguo Palacio Real, Basílica de San Jorge y Callejón del Oro primero; la Catedral de San Vito al final, cuando abra. Unas 2 h.','Pražský hrad, Praha','walking',1],
+ ['10:30','Castillo de Praga: circuito','9:00–16:00 · catedral desde ~12:00 (domingo)','450 CZK',1,'Entrada por la Puerta de Matías, en la misma plaza. Las taquillas están en el segundo patio.','El Callejón del Oro ya lo habrás visto gratis a las 8. Orden para un domingo: Antiguo Palacio Real y Basílica de San Jorge primero; la Catedral de San Vito al final, cuando abra. Unas 1 h 30.','Pražský hrad, Praha','walking',1],
  ['11:30','Mercadillo del Castillo','9:00–21:00 (datos 2025)','Gratis',1,'Dentro del recinto, en Jiřské náměstí, entre la catedral y San Jorge.','Artesanía checa. Fechas de 2026 por confirmar.','Jiřské náměstí, Pražský hrad','walking',0],
  ['12:30','Escaleras Viejas del Castillo','Siempre abierto','Gratis',0,'Sal por el extremo este del castillo, pasado el Callejón del Oro, y baja las escaleras hasta Malostranská.','Bajada con vistas sobre los tejados de Malá Strana.','Staré zámecké schody, Praha','walking',0],
- ['12:45','Comida en Malá Strana','—','',1,'Desde el pie de las escaleras, 8 min por Valdštejnská y Tomášská hasta Malostranské náměstí.','Zona de Malostranské náměstí y calle Nerudova. Svíčková o guláš.','Malostranské náměstí, Praha','walking',0],
- ['13:45','Iglesia de San Nicolás (Malá Strana)','Confirmar en domingo','150 CZK (opcional)',3,'En la propia Malostranské náměstí.','Barroco. Solo si sobra tiempo.','Kostel svatého Mikuláše, Malá Strana, Praha','walking',1],
- ['14:00','Kampa: mercadillo y Muro de Lennon','10:00–20:00','Gratis',2,'6 min por la calle Mostecká; justo antes del puente, baja las escaleras a Na Kampě. El Muro de Lennon está a 2 min, en Velkopřevorské náměstí.','Mercadillo pequeño, de comida y bebida tradicional.','Na Kampě, Praha','walking',0],
- ['14:30','Puente de Carlos','Siempre abierto','Gratis',1,'Sube de nuevo las escaleras desde Kampa.','Crúzalo hacia la Ciudad Vieja.','Karlův most, Praha','walking',0],
- ['14:45','Torre del Puente de la Ciudad Vieja','10:00–19:30','250 CZK (opcional)',2,'Al final del puente, lado Ciudad Vieja.','138 escalones. Vistas del puente y del castillo con luz de día.','Staroměstská mostecká věž, Praha','walking',1],
- ['15:00','Klementinum','9:00–20:00, visita guiada','380 CZK (opcional)',3,'Cruzando la calle desde la torre, en Křižovnické náměstí.','Solo si quieres una segunda biblioteca.','Klementinum, Praha','walking',1],
- ['15:20','Belenes en la Capilla de Belén','9:00–18:00 (datos 2025)','140 CZK (opcional)',2,'5 min hacia el sur por la calle Liliová hasta Betlémské náměstí.','Más de 200 belenes, uno mecánico. Fechas de 2026 por confirmar.','Betlémská kaple, Praha','walking',1],
+ ['12:45','Iglesia de San Nicolás (Malá Strana)','Confirmar en domingo','150 CZK (opcional)',3,'Desde el pie de las escaleras, 8 min por Valdštejnská y Tomášská hasta Malostranské náměstí.','Barroco. Solo si te apetece; si no, sigue directo a Kampa.','Kostel svatého Mikuláše, Malá Strana, Praha','walking',1],
+ ['13:00','Kampa: mercadillo y Muro de Lennon','10:00–20:00','Gratis',2,'6 min por la calle Mostecká; justo antes del puente, baja las escaleras a Na Kampě. El Muro de Lennon está a 2 min, en Velkopřevorské náměstí.','Mercadillo pequeño de comida tradicional: si el hambre aprieta, pica algo aquí (la comida es a las 14:15).','Na Kampě, Praha','walking',0],
+ ['13:30','Puente de Carlos','Siempre abierto','Gratis',1,'Sube de nuevo las escaleras desde Kampa.','Crúzalo hacia la Ciudad Vieja.','Karlův most, Praha','walking',0],
+ ['13:45','Torre del Puente de la Ciudad Vieja','10:00–19:30','250 CZK (opcional)',2,'Al final del puente, lado Ciudad Vieja.','138 escalones. Vistas del puente y del castillo con luz de día.','Staroměstská mostecká věž, Praha','walking',1],
+ ['14:00','Klementinum','9:00–20:00, visita guiada','380 CZK (opcional)',3,'Cruzando la calle desde la torre, en Křižovnické náměstí.','Solo si quieres una segunda biblioteca; si no, ve directo a comer.','Klementinum, Praha','walking',1],
+ ['14:15','Comida en Česká kuchyně','10:00–20:00 todos los días','Barato',1,'Desde la torre del puente, unos 10 min: calle Karlova hasta Malé náměstí y luego hacia el sur por Melantrichova hasta la calle Havelská. Está pegado al mercado de Havel.','Comedor checo de autoservicio. Al entrar te dan una tarjeta de papel: en el mostrador eliges y te apuntan cada plato en ella, y pagas todo a la salida. No la pierdas. Svíčková, guláš, schnitzel o queso frito, y cerveza barata. En fin de semana puede haber cola, pero avanza rápido.','Česká kuchyně, Havelská, Praha','walking',0],
+ ['15:15','Belenes en la Capilla de Belén','9:00–18:00 (datos 2025)','140 CZK (opcional)',2,'5 min a pie hacia el oeste desde Havelská hasta Betlémské náměstí.','Más de 200 belenes, uno mecánico. Fechas de 2026 por confirmar.','Betlémská kaple, Praha','walking',1],
  ['16:00','Mercadillo de la Plaza de la Ciudad Vieja','10:00–22:00','Gratis',1,'7 min por Husova y Jilská hasta Malé náměstí, que desemboca en la plaza.','El mayor de Praga: árbol de 26 m, belén con animales vivos y plataforma mirador.','Staroměstské náměstí, Praha','walking',0],
  ['16:30','Luces del árbol de Navidad','Cada hora, 16:30–21:30','Gratis',1,'En la misma plaza.','Espectáculo de luz y música. El de las 16:30 ya luce.','Staroměstské náměstí, Praha','walking',0],
  ['17:00','Reloj Astronómico y Torre del Ayuntamiento','9:00–20:00','350 CZK',1,'Esquina suroeste de la plaza.','Apóstoles a las 17:00 en punto, gratis. Luego sube a la torre: la mejor vista del mercadillo iluminado.','Staroměstský orloj, Praha','walking',1],
- ['17:45','Havelské tržiště','Domingo 8:00–18:30','Gratis',2,'3 min hacia el sur por la calle Melantrichova.','Puestos navideños. En domingo cierra a las 18:30.','Havelské tržiště, Praha','walking',0],
+ ['17:45','Havelské tržiště','Domingo 8:00–18:30','Gratis',2,'3 min hacia el sur por la calle Melantrichova.','Puestos navideños, al lado de donde has comido. En domingo cierra a las 18:30.','Havelské tržiště, Praha','walking',0],
  ['18:00','Metro A: Můstek → Náměstí Míru','—','36 CZK',2,'Můstek está a 3 min de Havelská. Línea A dirección Depo Hostivař, 2 paradas.','Billete de 30 min. Solo si vas a Náměstí Míru.','Náměstí Míru, Praha','transit',1],
  ['18:10','Mercadillo de Náměstí Míru','10:00–19:00','Gratis',2,'A la salida del metro, delante de la basílica de Santa Ludmila.','El favorito de los locales. Cierra pronto: ve antes que Václavské.','Náměstí Míru, Praha','walking',0],
  ['19:00','Mercadillo de la Plaza de Wenceslao','10:00–22:00','Gratis',1,'Metro A una parada hasta Muzeum, o 12 min a pie.','Pista de hielo, belén, herrero y árbol de 15 m.','Václavské náměstí, Praha','walking',0],
  ['19:45','Mercadillo de Náměstí Republiky','10:00–20:00','Gratis',3,'Desde la parte baja de Václavské (Můstek), 10 min por la calle Na Příkopě.','Cierra a las 20:00, solo si vas sobrado. Fachada modernista del Obecní dům.','Náměstí Republiky, Praha','walking',0],
  ['20:15','Vuelta al apartamento','—','',0,'7 min a pie desde lo alto de Václavské náměstí (Muzeum), o 10 min desde Náměstí Republiky.','','Praha hlavní nádraží','walking',0]
  ]},
-dresde:{tab:'Dresde',date:'2026-12-07',label:'Lun 7 dic',title:'Dresde: Neustadt y Altstadt',
- lede:'De Neustadt al Augustusbrücke, casco histórico y vuelta a la estación por los mercadillos.',
- facts:[['Ida y vuelta','Tren directo Praha hl.n. – Dresden Hbf, unas 2 h 15 (horarios y billetes en cd.cz o bahn.de; sin confirmar)'],['Estación','Dresden Hauptbahnhof está a 10 min a pie del centro'],['Moneda','Euro']],
- warns:[],
+dresde:{tab:'Dresde',date:'2026-12-07',label:'Lun 7 dic',title:'Meissen y Dresde',
+ lede:'Primer tren a Dresde, mañana en Meissen, tarde por Neustadt y el casco histórico, Striezelmarkt de noche y último tren a Praga.',
+ facts:[['Ida','rj 384 «Berliner» Praha hl.n. 6:31 → Dresden Hbf 8:50 (directo)'],['Meissen','S-Bahn S1 cada 30 min (a las :00 y :30 desde Dresden Hbf), 34 min'],['Vuelta','rj 179 «Berliner» Dresden Hbf 21:10 → Praha hl.n. 23:31 (directo)'],['Moneda','Euro']],
+ warns:['<b>Es lunes.</b> Los museos del Zwinger y el Albertinum están cerrados; el patio del Zwinger, el Castillo, las iglesias y todos los mercadillos abren.','<b>Trenes consultados en IDOS para el lunes 7 de diciembre.</b> Antes hay un tren nocturno (Nightjet 3:14 → 5:48) y después un último Nightjet de vuelta (22:10 → 0:26), pero no merecen la pena. Compra ida y vuelta en cd.cz: el precio varía según el día.'],
  stops:[
- ['','Kunsthofpassage','Patios todo el día · tiendas ~10:00–19:00, domingos cerradas','Gratis',3,'Está arriba del todo en Neustadt, a 1 h a pie de la estación. En transporte público: Hauptbahnhof Nord → Diakonissenkrankenhaus, unos 20 min, y desde ahí unos minutos a pie.','Patios artísticos. Se puede ahorrar perfectamente si vas justo.','Kunsthofpassage, Dresden','transit',0],
- ['','Pfunds Molkerei','Lu–Sá 10:00–18:00 · domingos de Adviento 10:00–15:00','Gratis',3,'A 3 min a pie del Kunsthofpassage, en Bautzner Straße 79.','Lechería histórica cubierta de azulejos. Hay un Rewe al lado.','Pfunds Molkerei, Dresden','walking',0],
- ['','Caballo Dorado (Goldener Reiter)','Siempre','Gratis',3,'Unos 20 min a pie por Bautzner Straße y Hauptstraße hasta Neustädter Markt, al pie del puente.','Parada breve ante la estatua.','Goldener Reiter, Dresden','walking',0],
- ['','Augustusmarkt','Lu–Ju 11–21 · Vi 11–22 · Sá 10–22 · Do 10–21','Gratis',2,'En la misma Hauptstraße, entre Albertplatz y el Caballo Dorado: lo cruzas de camino.','Mercadillo de Neustadt, 25 nov – 3 ene.','Augustusmarkt, Hauptstraße, Dresden','walking',0],
- ['','Puente de Augusto','Siempre','Gratis',0,'Sale de Neustädter Markt, junto al Caballo Dorado.','Crúzalo hacia la Altstadt: la vista del casco histórico es la del cuadro de Canaletto.','Augustusbrücke, Dresden','walking',0],
- ['','Ópera Semper','Exterior siempre · visitas según programa','Exterior gratis · visita 16 €',1,'Al cruzar el puente, a la derecha: Theaterplatz.','Contempla el edificio y la plaza.','Semperoper, Dresden','walking',1],
- ['','Zwinger','Patio ~6:00–20:00 · museos 10/11–17 · LUNES CERRADO','Patio gratis · museos 18 €',1,'Pegado a Theaterplatz, por la Galería Semper.','Recorre patios y jardines. El ticket incluye Pinacoteca, Porcelana y Salón Matemático-Físico.','Zwinger, Dresden','walking',1],
- ['','Mercado romántico de Taschenberg','Lu–Ju y Do 11–20 · Vi–Sá 11–21','Gratis',2,'Entre el Zwinger y el Palacio Real, 2 min.','27 nov – 24 dic.','Taschenbergpalais, Dresden','walking',0],
- ['','Castillo de Dresde (Residenzschloss)','10:00–17:00 · MARTES CERRADO','Exterior gratis · 18 € · Bóveda Verde histórica 18 € con hora',1,'Al lado del Taschenberg.','La Bóveda Verde histórica se agota: reserva online.','Residenzschloss, Dresden','walking',1],
- ['','Mercado medieval del Stallhof','11:00–21:30','Gratis',2,'En el patio del Palacio Real; se entra desde Schlossplatz o Augustusstraße.','25 nov – 23 dic.','Stallhof, Dresden','walking',0],
- ['','Desfile de los Príncipes (Fürstenzug)','Siempre','Gratis',1,'Es el muro exterior del Stallhof, en Augustusstraße.','Mural de porcelana de 100 m.','Fürstenzug, Dresden','walking',0],
- ['','Catedral (Hofkirche)','Lu–Ju y Sá 10–17 · Vi 13–17 · Do 12–16','Gratis',1,'En Schlossplatz, al final del Fürstenzug.','Sin visita durante las misas.','Katholische Hofkirche, Dresden','walking',0],
- ['','Schlossplatz','Siempre','Gratis',1,'Delante de la Hofkirche.','Plaza histórica al pie de la Terraza de Brühl.','Schlossplatz, Dresden','walking',0],
- ['','Frauenkirche','Iglesia ~10–18 con pausas · cúpula Lu–Sá 10–16, Do 13–16','Iglesia gratis · cúpula 12 €',1,'3 min por Augustusstraße hasta Neumarkt.','La cúpula no sube con hielo o viento fuerte.','Frauenkirche, Dresden','walking',1],
- ['','Mercados de la Frauenkirche y Neumarkt','10/11–21/22','Gratis',2,'Alrededor de la iglesia, en Neumarkt.','Dos mercadillos pegados: combínalos.','Neumarkt, Dresden','walking',0],
- ['','Terraza de Brühl','Siempre','Gratis',1,'Por Münzgasse, detrás de la Frauenkirche, o por la escalinata de Schlossplatz.','Paseo con vistas al Elba.','Brühlsche Terrasse, Dresden','walking',0],
- ['','Albertinum','Ma–Do 11:00–17:00 · LUNES CERRADO','14 €',1,'En el extremo este de la terraza.','Entra solo si has reservado tiempo para el museo.','Albertinum, Dresden','walking',1],
- ['','Yenidze y Dresdner Hüttenzauber','Hüttenzauber 17:00–24:00','Gratis',3,'Desvío: 10 min hacia el oeste por Wilsdruffer Straße hasta Postplatz; el Hüttenzauber está en Ostra-Allee 18 y la Yenidze unos 10 min más allá.','No he encontrado mercadillo en Postplatz para 2026; el más cercano es el Hüttenzauber, nocturno.','Dresdner Hüttenzauber, Ostra-Allee 18, Dresden','walking',0],
- ['','Iglesia de la Santa Cruz (Kreuzkirche)','Torre Lu–Vi 10–18 · Sá 10–15 · Do 11–18','Iglesia gratis · torre 7 €',1,'En Altmarkt, 6 min desde Postplatz o 5 min desde Neumarkt.','Plataforma a 54 m justo encima del Striezelmarkt.','Kreuzkirche, Dresden','walking',1],
- ['','Mercado de Prager Straße','Vi–Sá 10–21 · Do–Ju 11–20','Gratis',2,'Sale de Altmarkt hacia el sur, en dirección a la estación.','Noria, carrusel y pista de hielo.','Prager Straße, Dresden','walking',0],
- ['','Striezelmarkt','10:00–21:00','Gratis',1,'En Altmarkt.','El mercadillo más antiguo de Alemania. Resérvale tiempo. Prueba el stollen.','Striezelmarkt, Altmarkt, Dresden','walking',0],
- ['','Finn Village','12:00–21:00 (datos 2025)','Gratis',3,'Lado sur de la Altmarkt-Galerie, a 2 min del Striezelmarkt.','Mercado finlandés, de camino a la estación.','Altmarkt-Galerie, Dresden','walking',0],
- ['','Vuelta a Dresden Hauptbahnhof','—','',0,'10 min a pie bajando toda Prager Straße.','','Dresden Hauptbahnhof','walking',0]
+ ['06:10','Apartamento → Praha hl.n.','—','',0,'A pie hasta la estación central, al lado del apartamento. Busca el andén del rj 384 en las pantallas («Odjezdy»).','Llega 15 min antes: es el primer tren de día.','Praha hlavní nádraží','walking',0],
+ ['06:31','Tren rj 384 a Dresde','6:31 → 8:50','Billete ČD (confirmar)',1,'Directo, unas 2 h 20, siguiendo el Elba.','Siéntate a la derecha en sentido de la marcha para ver el valle del Elba.','Dresden Hauptbahnhof','transit',1],
+ ['09:00','S-Bahn S1 Dresden Hbf → Meissen','9:00 → 9:34 (cada 30 min)','Billete VVO (confirmar)',1,'En la misma estación de Dresden Hbf: tienes 10 min para cambiar de andén. Si lo pierdes, el siguiente sale a las 9:30. Billete en las máquinas de la estación o en la app DB Navigator.','Bájate en «Meißen» (la estación principal).','Meißen Bahnhof','transit',1],
+ ['09:45','Meissen: casco antiguo, Albrechtsburg y catedral','Horarios por confirmar','Exterior gratis',1,'Desde la estación cruza el puente sobre el Elba: 10 min hasta la Plaza del Mercado (Markt). El castillo y la catedral están en lo alto de la colina, subiendo por las escaleras desde el casco antiguo.','Plaza del Mercado, castillo Albrechtsburg y catedral sobre el Elba. Si te interesa la porcelana, la Manufactura está más lejos, cerca de la estación Meißen-Triebischtal. Horarios y precios sin comprobar.','Albrechtsburg Meissen','walking',0],
+ ['12:51','S-Bahn S1 Meissen → Dresden-Neustadt','12:51 → 13:19 (cada 30 min)','Billete VVO (confirmar)',1,'Desde la estación de Meißen. Bájate en Dresden-Neustadt, no en Hbf: estás al lado de los patios de Neustadt. Hay otro a las 12:21 y otro a las 13:21.','Si te entretienes en Meissen, coge el siguiente y recorta Neustadt.','Dresden-Neustadt Bahnhof','transit',0],
+ ['13:35','Kunsthofpassage','Patios todo el día','Gratis',3,'Unos 15 min a pie desde la estación Dresden-Neustadt por Bischofsweg y Alaunstraße.','Patios artísticos. Se pueden saltar si vas justo.','Kunsthofpassage, Dresden','walking',0],
+ ['13:55','Pfunds Molkerei','Lunes 10:00–18:00','Gratis',3,'A 3 min a pie del Kunsthofpassage, en Bautzner Straße 79.','Lechería histórica cubierta de azulejos. Hay un Rewe al lado.','Pfunds Molkerei, Dresden','walking',0],
+ ['14:15','Augustusmarkt y Caballo Dorado','Lunes 11:00–21:00','Gratis',2,'Unos 15 min por Bautzner Straße hasta Albertplatz y luego toda la Hauptstraße, donde está el mercadillo, hasta la estatua.','Comida rápida en el mercadillo si no has comido en Meissen.','Goldener Reiter, Dresden','walking',0],
+ ['14:40','Puente de Augusto','Siempre','Gratis',0,'Sale de Neustädter Markt, junto al Caballo Dorado.','La vista del casco histórico es la del cuadro de Canaletto.','Augustusbrücke, Dresden','walking',0],
+ ['14:50','Ópera Semper y patio del Zwinger','Patio abierto · museos CERRADOS (lunes)','Gratis',1,'Al cruzar el puente, a la derecha: Theaterplatz. El Zwinger está pegado, por la Galería Semper.','Hoy solo exterior y patio: los museos cierran los lunes.','Zwinger, Dresden','walking',0],
+ ['15:10','Mercado romántico de Taschenberg','Lunes 11:00–20:00','Gratis',2,'Entre el Zwinger y el Palacio Real, 2 min.','','Taschenbergpalais, Dresden','walking',0],
+ ['15:20','Castillo de Dresde (Residenzschloss)','Lunes 10:00–17:00','18 € · Bóveda Verde histórica 18 € con hora',1,'Al lado del Taschenberg.','Una hora para la Bóveda Verde nueva. La histórica va con hora reservada y se agota: resérvala online.','Residenzschloss, Dresden','walking',1],
+ ['16:25','Stallhof y Desfile de los Príncipes','Stallhof 11:00–21:30','Gratis',1,'El patio del Stallhof sale del propio palacio; el mural está en su muro exterior, en Augustusstraße.','Mercado medieval en el patio y mural de porcelana de 100 m fuera.','Fürstenzug, Dresden','walking',0],
+ ['16:40','Hofkirche y Terraza de Brühl','Hofkirche lunes 10:00–17:00','Gratis',1,'La Hofkirche está en Schlossplatz, al final del Fürstenzug. A la terraza se sube por la escalinata de Schlossplatz.','Ya es de noche: el Elba y la terraza iluminados. El Albertinum, al final de la terraza, está cerrado los lunes.','Brühlsche Terrasse, Dresden','walking',0],
+ ['17:00','Frauenkirche y mercados de Neumarkt','Iglesia ~10:00–18:00 con pausas','Iglesia gratis',1,'Baja de la terraza por Münzgasse: sales delante de la Frauenkirche.','Entra en la iglesia si está abierta y recorre los dos mercadillos de Neumarkt. La cúpula cierra a las 16:00.','Frauenkirche, Dresden','walking',0],
+ ['17:20','Torre de la Kreuzkirche','Lunes 10:00–18:00, última subida 17:30','7 €',1,'5 min por Galeriestraße hasta Altmarkt.','Sube antes de las 17:30: desde la plataforma, a 54 m, ves el Striezelmarkt iluminado justo debajo.','Kreuzkirche, Dresden','walking',1],
+ ['17:50','Striezelmarkt y cena','10:00–21:00','Gratis',1,'Está a los pies de la Kreuzkirche, en Altmarkt.','El mercadillo más antiguo de Alemania. Cena aquí: bratwurst, Glühwein y stollen.','Striezelmarkt, Altmarkt, Dresden','walking',0],
+ ['19:15','Finn Village y Prager Straße','Finn Village ~12:00–21:00 · Prager Straße Lu 11:00–20:00','Gratis',3,'Finn Village, al sur de la Altmarkt-Galerie, a 2 min. Prager Straße baja desde Altmarkt hacia la estación.','Opcional. Si os quedáis en el Striezelmarkt, también vale. Prager Straße cierra a las 20:00.','Prager Straße, Dresden','walking',0],
+ ['20:45','A la estación Dresden Hbf','—','',0,'10 min a pie hasta el final de Prager Straße.','Busca el andén del rj 179 en las pantallas.','Dresden Hauptbahnhof','walking',0],
+ ['21:10','Tren rj 179 a Praga','21:10 → 23:31','Billete ČD (confirmar)',1,'Directo hasta Praha hl.n.; el apartamento está al lado.','Es el último tren normal. Si lo pierdes, queda el Nightjet de las 22:10 (llega a las 0:26), con billete aparte.','Praha hlavní nádraží','transit',1]
+ ]},
+praga2:{tab:'Praga',date:'2026-12-08',label:'Mar 8 dic',title:'Praga: barrio judío y vuelta a casa',
+ lede:'Lo que faltaba por ver: el barrio judío a primera hora, el mirador de Letná, comida en Lokál y último mercadillo antes del aeropuerto.',
+ facts:[['Vuelo','Sale a las 18:50 desde el aeropuerto de Praga (PRG). Estar allí a las 16:50 como tarde'],['Al aeropuerto','Bus Airport Express (AE) desde la estación central, cada 30 min, unos 35 min'],['Luz','Amanece ~7:45 · anochece ~16:00'],['Maletas','Consigna de la estación central (úschovna zavazadel): todos los días 6:00–23:00 · 60 CZK maleta pequeña, 100 CZK grande, por día']],
+ warns:['<b>Consigna:</b> datos del cartel de la consigna en una foto de hace unos dos años; los precios pueden haber subido algo. Se paga al dejar las maletas y, si pierdes el resguardo, la multa es de 200 CZK.','<b>Bus AE:</b> 100 CZK que se pagan al conductor según una guía no oficial; confirma el precio. Los vuelos a España (zona Schengen) salen normalmente de la Terminal 2: mira tu tarjeta de embarque.'],
+ stops:[
+ ['08:30','Check-out y maletas','Consigna 6:00–23:00','60–100 CZK por maleta',0,'Si el apartamento no te guarda las maletas, déjalas en la consigna de la estación central (úschovna zavazadel), a un paso: abre todos los días de 6:00 a 23:00. 60 CZK por maleta pequeña y 100 CZK por grande, por 24 h; se paga al dejarlas.','Guarda bien el resguardo: perderlo cuesta 200 CZK. Lleva encima solo lo de la mañana: pasaporte, cartera y tarjeta de embarque.','Praha hlavní nádraží','walking',0],
+ ['08:40','Estación central → barrio judío','—','36 CZK',0,'Metro C desde Hlavní nádraží hasta Muzeum y metro A hasta Staroměstská, unos 12 min; desde la salida, 5 min por Kaprova hasta Maiselova. Andando son unos 25 min.','Billete de 30 min.','Maiselova 15, Praha','transit',1],
+ ['09:00','Museo Judío: entrada en el centro de información','9:00–16:30 (cerrado sábados)','600 CZK',1,'Centro de información y reservas en Maiselova 15.','La entrada básica cubre las sinagogas Pinkas, Klausen, Maisel y Española, el Antiguo Cementerio y la Sala Ceremonial. Reducida estudiantes menores de 26: 400 CZK. También se compra online en jewishmuseum.cz.','Maiselova 15, Praha','walking',1],
+ ['09:10','Sinagoga Pinkas','9:00–16:30','Incluida',1,'2 min desde Maiselova por la calle Široká.','Los muros con los nombres de las víctimas judías de Bohemia y Moravia, y los dibujos de los niños de Terezín en el piso de arriba. Empieza por aquí: de ella se sale al cementerio.','Pinkasova synagoga, Praha','walking',0],
+ ['09:40','Antiguo Cementerio Judío','9:00–16:30','Incluida',1,'Se entra directamente desde la Sinagoga Pinkas.','Lápidas superpuestas en capas durante siglos. A primera hora hay menos gente.','Starý židovský hřbitov, Praha','walking',0],
+ ['10:10','Sinagoga Klausen y Sala Ceremonial','9:00–16:30','Incluida',1,'A la salida del cementerio, en la calle U Starého hřbitova.','Exposición sobre tradiciones y costumbres judías.','Klausová synagoga, Praha','walking',0],
+ ['10:40','Sinagoga Vieja-Nueva (Staronová)','9:00–17:00','Confirmar si va incluida',1,'2 min por U Starého hřbitova hasta la calle Červená.','La sinagoga activa más antigua de Europa, del s. XIII. Los hombres se cubren la cabeza: allí prestan kipá. Comprueba al comprar si tu entrada la incluye.','Staronová synagoga, Praha','walking',1],
+ ['11:10','Sinagoga Maisel','9:00–16:30','Incluida',2,'3 min por Maiselova.','Historia de los judíos de Bohemia y Moravia.','Maiselova synagoga, Praha','walking',0],
+ ['11:35','Sinagoga Española y estatua de Kafka','9:00–16:30','Incluida',1,'5 min por Široká hasta Vězeňská y Dušní.','El interior morisco dorado es lo más espectacular del barrio: déjala para el final. Al lado, la estatua de Kafka subido a hombros de un traje vacío.','Španělská synagoga, Praha','walking',0],
+ ['12:05','Mirador de Letná (Metrónomo)','Siempre abierto','Gratis',2,'Por Pařížská hasta el puente Čechův most (5 min), crúzalo y sube las escaleras del parque Letná (10 min).','Vista de los puentes sobre el Moldava y de la Ciudad Vieja desde arriba. Si vas justo o hace mal tiempo, sáltalo y ve directo a comer.','Pražský metronom, Letná, Praha','walking',0],
+ ['13:00','Comida en Lokál Dlouhááá','11:00–24:00','Precio medio',1,'Desde Letná, baja por las escaleras, cruza Čechův most y sigue por Pařížská y Dlouhá: unos 20 min. Desde la Sinagoga Española son 7 min.','Cervecería checa enorme, con la Pilsner servida de tanque. Schnitzel, guláš o tartar. A mediodía puede haber cola; suele ir rápido.','Lokál Dlouhááá, Dlouhá 33, Praha','walking',0],
+ ['14:15','Torre de la Pólvora y Casa Municipal (Obecní dům)','Exterior siempre','Gratis',2,'7 min por Rybná y Celetná, o por Dlouhá hasta Revoluční.','La puerta gótica de la Ciudad Vieja y, al lado, el edificio modernista más bonito de Praga. Si te da tiempo, un café en su cafetería.','Prašná brána, Praha','walking',0],
+ ['14:35','Mercadillo de Náměstí Republiky','10:00–20:00','Gratis',2,'En la misma plaza, delante del Obecní dům.','Último svařák y compras de última hora.','Náměstí Republiky, Praha','walking',0],
+ ['15:15','Vuelta a la estación central y maletas','—','',1,'10–12 min a pie por la calle Hybernská hasta Praha hlavní nádraží.','Recoge las maletas del apartamento o de la consigna.','Praha hlavní nádraží','walking',0],
+ ['15:45','Bus Airport Express (AE) al aeropuerto','Cada 30 min · unos 35 min','100 CZK (confirmar)',1,'Sal de la estación al nivel de la calle, por las puertas junto a la carretera principal: ahí está la parada «AE». Alternativa: metro C a Muzeum, metro A a Nádraží Veleslavín y trolebús 59 al aeropuerto, unos 45 min con billete PID de 90 min (46 CZK).','Si pierdes este, el siguiente sale a las 16:15 y aún llegas con 2 h de margen.','Letiště Václava Havla Praha','transit',1],
+ ['16:20','Llegada al aeropuerto','—','',0,'El AE para en las dos terminales; los vuelos Schengen (España) suelen salir de la Terminal 2.','Facturación y control de seguridad con calma.','Letiště Václava Havla Praha Terminal 2','transit',0],
+ ['18:50','Vuelo de vuelta','18:50','',1,'Puerta de embarque: mírala en las pantallas.','Apunta el número de vuelo y el localizador en la pestaña Vuelos.','Letiště Václava Havla Praha','transit',0]
  ]}
 };
-const EXTRA=[{id:'x-tren-ida',day:'dresde',name:'Tren Praga → Dresde',price:'confirmar'},{id:'x-tren-vuelta',day:'dresde',name:'Tren Dresde → Praga',price:'confirmar'},{id:'x-apto',day:'praga',name:'Apartamento en Praga',price:''}];
+const EXTRA=[{id:'x-apto',day:'praga',name:'Apartamento en Praga',price:''}];
 const PRI={1:'Imprescindible',2:'Si hay tiempo',3:'Opcional',0:'De paso'};
 const WD=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],MO=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 
 /* ---------- Estado ---------- */
-const S={tab:'krumlov',done:{},tk:{},flights:[],cfg:{},only:false,canSave:false,canUpload:false,msg:'',editing:null};
+const S={carry:null,pack:null,openCarry:{},tab:'praga0',done:{},tk:{},flights:[],cfg:{},only:false,canSave:false,canUpload:false,msg:'',editing:null};
 let db=null,assets=null,dirty=false;
 try{const t=localStorage.getItem('tab');if(t)S.tab=t}catch(e){}
-const h=location.hash.slice(1);if(['krumlov','praga','dresde','vuelos','entradas'].includes(h))S.tab=h;
+const h=location.hash.slice(1);if(['praga0','krumlov','praga','dresde','praga2','maleta','vuelos','entradas'].includes(h))S.tab=h;
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sid=(d,i)=>d[0]+(i+1);
+const sid=(d,i)=>(d==='praga2'?'m':d==='praga0'?'a':d[0])+(i+1);
 const maps=(q,m)=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q)+'&travelmode='+m;
 function fmtDate(iso){if(!iso)return'';const d=new Date(iso+'T12:00:00');return WD[d.getDay()][0].toUpperCase()+WD[d.getDay()].slice(1,3)+' '+d.getDate()+' '+MO[d.getMonth()]}
-function dayDate(k){return k==='dresde'?(S.cfg.dresde||DAYS[k].date):DAYS[k].date}
+function dayDate(k){return DAYS[k].date}
 function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function nowIndex(k){const D=DAYS[k];if(dayDate(k)!==todayISO())return-1;const d=new Date(),n=d.getHours()*60+d.getMinutes();let idx=-1;D.stops.forEach((s,i)=>{if(!s[0])return;const[a,b]=s[0].split(':').map(Number);if(a*60+b<=n)idx=i});return idx}
 
 /* ---------- Pintado ---------- */
 function tabs(){
-  const T=[['krumlov',DAYS.krumlov.label,'Krumlov'],['praga',DAYS.praga.label,'Praga'],['dresde',fmtDate(dayDate('dresde'))||'Por fijar','Dresde'],['vuelos','Ida y vuelta','Vuelos'],['entradas','Reservas','Entradas']];
+  const T=[['praga0',DAYS.praga0.label,'Llegada'],['krumlov',DAYS.krumlov.label,'Krumlov'],['praga',DAYS.praga.label,'Praga'],['dresde',DAYS.dresde.label,'Dresde'],['praga2',DAYS.praga2.label,'Praga y vuelta'],['maleta','Equipaje','Maleta'],['vuelos','Ida y vuelta','Vuelos'],['entradas','Reservas','Entradas']];
   document.getElementById('tabs').innerHTML=T.map(([k,sm,n])=>`<button role="tab" id="tab-${k}" data-tab="${k}" aria-selected="${S.tab===k}"><small>${esc(sm)}</small>${n}</button>`).join('');
 }
 function ticketChip(id){const t=S.tk[id];return t&&t.have?'<span class="chip ok">Entrada comprada</span>':''}
 function dayView(k){
   const D=DAYS[k],ni=nowIndex(k),date=dayDate(k);
   let warns=D.warns.slice();
-  if(k==='dresde'){
-    const wd=date?new Date(date+'T12:00:00').getDay():-1;
-    if(wd===1)warns.push('<b>Es lunes.</b> Los museos del Zwinger y el Albertinum están cerrados. El patio del Zwinger, las iglesias y todos los mercadillos abren.');
-    else if(wd===2)warns.push('<b>Es martes.</b> El Castillo de Dresde (Residenzschloss y Bóveda Verde) está cerrado.');
-    else if(wd<0)warns.push('<b>Elige el día.</b> Los lunes cierran los museos del Zwinger y el Albertinum; los martes, el Castillo. Los mercadillos abren a diario.');
-    warns.push('<b>Tren sin confirmar.</b> No he verificado horarios ni precios del tren Praga–Dresde: míralos en cd.cz o bahn.de.');
-  }
   const stops=D.stops.map((s,i)=>{
     const id=sid(k,i),[t,name,hrs,price,pri,how,what,q,mode,pay]=s;
     if(S.only&&pri!==1&&pri!==0)return'';
@@ -237,10 +283,11 @@ function dayView(k){
       <a class="map" href="${maps(q,mode)}" target="_blank" rel="noopener">Abrir ruta en Maps</a>
     </div></li>`}).join('');
   const total=D.stops.length,dn=D.stops.filter((s,i)=>S.done[sid(k,i)]).length;
-  return `<section class="panel"><div><h2>${esc(D.title)}</h2><p class="lede">${esc(k==='dresde'?(fmtDate(date)?fmtDate(date)+' de 2026':'Fecha por fijar'):fmtDate(date)+' de 2026')} · ${esc(D.lede)}</p></div>
+  return `<section class="panel"><div><h2>${esc(D.title)}</h2><p class="lede">${esc(fmtDate(date)+' de 2026')} · ${esc(D.lede)}</p></div>
     <dl class="facts">${D.facts.map(f=>`<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join('')}</dl>
     ${warns.map(w=>`<div class="warn">${w}</div>`).join('')}
-    <div class="tools">${k==='dresde'?`<label for="dresde-date">Día de Dresde <input type="date" id="dresde-date" value="${esc(date)}" min="2026-12-01" max="2026-12-31"></label>`:''}
+    ${carryView(k)}
+    <div class="tools">
       <label for="only-${k}"><input type="checkbox" id="only-${k}" data-only ${S.only?'checked':''}> Solo imprescindibles</label><span>${dn} de ${total} hechas</span></div>
     <ol class="day">${stops}</ol></section>`;
 }
@@ -251,9 +298,9 @@ function fileBits(kind,id,o){
 }
 function ticketsView(){
   let out=`<section class="panel"><div><h2>Entradas y reservas</h2><p class="lede">Todo lo que se paga. Marca lo que ya tengas comprado, apunta el localizador y adjunta el PDF o una captura para enseñarlo en la puerta.</p></div><div class="status">${esc(S.msg)}</div>`;
-  for(const k of ['krumlov','praga','dresde']){
+  for(const k of ['praga0','krumlov','praga','dresde','praga2']){
     const items=DAYS[k].stops.map((s,i)=>s[9]?{id:sid(k,i),name:s[1],price:s[3],hrs:s[2]}:null).filter(Boolean).concat(EXTRA.filter(e=>e.day===k));
-    out+=`<div class="grp">${DAYS[k].tab} · ${esc(fmtDate(dayDate(k))||'fecha por fijar')}</div>`;
+    out+=`<div class="grp">${k==='praga2'?'Praga y vuelta':k==='praga0'?'Llegada a Praga':DAYS[k].tab} · ${esc(fmtDate(dayDate(k))||'fecha por fijar')}</div>`;
     out+=items.map(it=>{const t=S.tk[it.id]||{};return `<div class="card"><h3>${esc(it.name)}</h3>
       <p class="meta">${[it.price,it.hrs&&it.hrs!=='—'?it.hrs:''].filter(Boolean).map(esc).join(' · ')}</p>
       <div class="row"><button class="btn ${t.have?'on':''}" data-have="${it.id}" ${S.canSave?'':'disabled'}>${t.have?'Comprada':'Marcar como comprada'}</button></div>
@@ -285,12 +332,49 @@ function flightsView(){
    ${S.canSave?(S.editing?'':flightForm()):'<div class="warn">Para añadir vuelos, abre esta página con tu sesión de Claude iniciada.</div>'}
    <div class="card"><h3>Del aeropuerto de Praga al apartamento</h3><p class="meta">El apartamento está junto a Praha hlavní nádraží. Abre la ruta en transporte público desde el aeropuerto y compra el billete PID de 90 min (46 CZK en la app Lítačka).</p><a class="map" href="${maps('Praha hlavní nádraží','transit')}" target="_blank" rel="noopener">Abrir ruta en Maps</a></div></section>`;
 }
+const CARRY0={
+ praga0:['DNI o pasaporte','Tarjeta de embarque en el móvil','Dirección e instrucciones de entrada del apartamento','Coronas o tarjeta para el bus AE','App PID Lítačka instalada (plan B si pierdes el AE)','Batería externa en el equipaje de mano','Abrigo, gorro y guantes a mano al aterrizar','Bolsa plegable para la compra'],
+ krumlov:['DNI o pasaporte','Billetes del bus RegioJet (ida 7:00 y vuelta 19:00) en la app','Entrada de la Torre y Museo del castillo (si la compras online)','Billete de tranvía PID en la app Lítačka','Batería externa y cable','Móvil cargado al 100 %','Tarjeta y algo de efectivo en coronas para los puestos','Guantes, gorro y bufanda','Calzado con suela que agarre (cuestas y adoquín)','Mochila pequeña','Agua y algo de picar para el bus'],
+ praga:['DNI o pasaporte','Entradas: Biblioteca de Strahov, Castillo y Torre del Ayuntamiento','Billetes PID en la app Lítačka (90 min para la mañana)','Batería externa y cable','Tarjeta y algo de efectivo en coronas','Guantes, gorro y bufanda','Calzado cómodo (mucho adoquín y escaleras)','Mochila pequeña sin navajas ni objetos punzantes (control del castillo)'],
+ dresde:['DNI o pasaporte (cruzas a Alemania)','Billetes de tren ida (rj 384, 6:31) y vuelta (rj 179, 21:10)','Billete VVO para el S-Bahn Dresde–Meissen ida y vuelta','Entrada del Castillo y de la Bóveda Verde con hora reservada','Euros en efectivo y tarjeta','Batería externa y cable','Guantes, gorro y bufanda','Calzado cómodo','Mochila pequeña'],
+ praga2:['DNI o pasaporte','Tarjeta de embarque en el móvil','Entrada del Museo Judío','Coronas para el bus AE al aeropuerto','Batería externa en el equipaje de mano (nunca facturada)','Cargador del móvil (que no se quede en el apartamento)','Líquidos de menos de 100 ml en bolsa transparente','Repasar el apartamento antes de salir','Resguardo de la consigna (perderlo cuesta 200 CZK) y coronas para pagarla']};
+const PACK0=[
+ ['Documentos','DNI o pasaporte'],['Documentos','Tarjeta Sanitaria Europea'],['Documentos','Tarjetas de embarque'],['Documentos','Reserva del apartamento'],['Documentos','Seguro de viaje (si tienes)'],
+ ['Dinero','Tarjeta sin comisiones en el extranjero'],['Dinero','Algo de efectivo en coronas checas'],['Dinero','Algo de efectivo en euros (Dresde)'],
+ ['Ropa','Abrigo de invierno impermeable'],['Ropa','Jerséis o forros polares ×2'],['Ropa','Camisetas térmicas ×2'],['Ropa','Mallas térmicas'],['Ropa','Pantalones ×2'],['Ropa','Camisetas ×3'],['Ropa','Ropa interior ×4'],['Ropa','Calcetines gruesos ×4'],['Ropa','Pijama'],['Ropa','Botas o zapatillas impermeables con buena suela'],
+ ['Abrigo','Gorro'],['Abrigo','Guantes (mejor táctiles)'],['Abrigo','Bufanda o braga de cuello'],['Abrigo','Paraguas plegable'],
+ ['Aseo','Neceser con líquidos de menos de 100 ml'],['Aseo','Cepillo y pasta de dientes'],['Aseo','Desodorante'],['Aseo','Crema hidratante y protector labial (frío seco)'],['Aseo','Medicación habitual, si tomas'],
+ ['Electrónica','Móvil y cargador'],['Electrónica','Batería externa (en el equipaje de mano)'],['Electrónica','Cables'],['Electrónica','Auriculares'],
+ ['Apps','App PID Lítačka (transporte de Praga)'],['Apps','App de RegioJet'],['Apps','Mapa de Praga descargado en Google Maps'],
+ ['Varios','Mochila pequeña para el día'],['Varios','Botella reutilizable'],['Varios','Bolsa plegable para compras del mercadillo'],['Varios','Pañuelos']];
+const CATS=['Documentos','Dinero','Ropa','Abrigo','Aseo','Electrónica','Apps','Varios'];
+const nid=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function carryList(k){if(S.carry&&S.carry[k])return S.carry[k];return(CARRY0[k]||[]).map((t,i)=>({id:k+'-'+i,t,ok:false}))}
+function packList(){return S.pack||PACK0.map(([c,t],i)=>({id:'p'+i,c,t,ok:false}))}
+function itemsHtml(list,items){return items.map(it=>`<li class="${it.ok?'ok':''}"><label for="ci-${list}-${it.id}"><input type="checkbox" id="ci-${list}-${it.id}" data-citem="${list}:${it.id}" ${it.ok?'checked':''}>${esc(it.t)}</label><button class="x" type="button" data-cdel="${list}:${it.id}" aria-label="Quitar ${esc(it.t)}">×</button></li>`).join('')}
+function carryView(k){
+  const items=carryList(k),n=items.filter(i=>i.ok).length,open=S.openCarry[k]!==false;
+  return `<details class="carry" data-carry="${k}" ${open?'open':''}><summary>Para llevar hoy <span>${n} de ${items.length}</span></summary>
+   <ul class="chk-list">${itemsHtml(k,items)}</ul>
+   <form class="addrow" data-cadd="${k}"><input id="cadd-${k}" placeholder="Añadir algo para hoy" aria-label="Añadir algo para hoy" autocomplete="off"><button class="btn" type="submit">Añadir</button></form></details>`;
+}
+function packView(){
+  const items=packList(),n=items.filter(i=>i.ok).length,pct=items.length?Math.round(n*100/items.length):0;
+  const cats=CATS.concat([...new Set(items.map(i=>i.c))].filter(c=>!CATS.includes(c)));
+  return `<section class="panel"><div><h2>Maleta</h2><p class="lede">Todo lo que tienes que llevar al viaje. Marca lo que ya está en la maleta, quita lo que no necesites y añade lo que falte.</p></div>
+   <div class="card"><div class="row" style="justify-content:space-between"><b>${n} de ${items.length} en la maleta</b><span class="meta">${pct} %</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>
+   ${cats.map(c=>{const its=items.filter(i=>i.c===c);if(!its.length)return'';return `<div class="grp">${esc(c)} · ${its.filter(i=>i.ok).length}/${its.length}</div><div class="card"><ul class="chk-list">${itemsHtml('pack',its)}</ul></div>`}).join('')}
+   <form class="card" data-cadd="pack"><h3>Añadir a la maleta</h3><div class="addrow"><input id="cadd-pack" placeholder="Ej.: Cargador del reloj" aria-label="Qué añadir" autocomplete="off"><select id="cadd-cat" aria-label="Categoría">${CATS.map(c=>`<option>${c}</option>`).join('')}</select><button class="btn pri" type="submit">Añadir</button></div></form>
+   ${S.canSave?'':'<div class="warn">Abre la página con tu sesión iniciada para que los cambios se guarden.</div>'}</section>`;
+}
+function setList(list,items){if(list==='pack'){S.pack=items;save('packing',{items})}else{S.carry={...(S.carry||{}),[list]:items};save('carry',{lists:S.carry})}}
+function getList(list){return list==='pack'?packList():carryList(list)}
 function render(){
   const a=document.activeElement;
   if(a&&a.closest&&a.closest('#app')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='file'){dirty=true;return}
   dirty=false;tabs();
   const app=document.getElementById('app');
-  app.innerHTML=S.tab==='vuelos'?flightsView():S.tab==='entradas'?ticketsView():dayView(S.tab);
+  app.innerHTML=S.tab==='maleta'?packView():S.tab==='vuelos'?flightsView():S.tab==='entradas'?ticketsView():dayView(S.tab);
 }
 function say(m){S.msg=m;const el=document.querySelector('.status');if(el)el.textContent=m}
 
@@ -314,9 +398,9 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
 const app=document.getElementById('app');
 app.addEventListener('change',async e=>{
   const t=e.target;
+  if(t.dataset.citem){const[list,id]=t.dataset.citem.split(':');setList(list,getList(list).map(i=>i.id===id?{...i,ok:t.checked}:i));render();return}
   if(t.dataset.done!==undefined){if(t.checked)S.done[t.dataset.done]=true;else delete S.done[t.dataset.done];render();saveDone();return}
   if(t.dataset.only!==undefined){S.only=t.checked;render();return}
-  if(t.id==='dresde-date'){S.cfg={...S.cfg,dresde:t.value};t.blur();render();save('config',S.cfg);return}
   if(t.dataset.ref!==undefined){const id=t.dataset.ref;S.tk[id]={...(S.tk[id]||{}),ref:t.value.trim()};saveTk('Guardado.');return}
   if(t.dataset.up){
     const [kind,id]=t.dataset.up.split(':'),file=t.files&&t.files[0];if(!file||(!assets&&!LOCAL))return;
@@ -330,16 +414,22 @@ app.addEventListener('change',async e=>{
     }catch(err){say(err&&err.code==='unsupported_type'?'Ese tipo de archivo no se admite. Usa PDF, JPG o PNG.':'No se pudo subir el archivo. Repite en un momento.')}
   }
 });
+app.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.carry){S.openCarry[d.dataset.carry]=d.open}},true);
 app.addEventListener('focusout',()=>{if(dirty)setTimeout(render,0)});
 app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.cdel){const[list,id]=b.dataset.cdel.split(':');setList(list,getList(list).filter(i=>i.id!==id));render();return}
   if(b.dataset.have){const id=b.dataset.have,t=S.tk[id]||{};S.tk[id]={...t,have:!t.have};render();saveTk();return}
   if(b.dataset.edit){S.editing=b.dataset.edit;S.confirmDel=null;render();return}
   if(b.dataset.cancel!==undefined){S.editing=null;render();return}
   if(b.dataset.del){const id=b.dataset.del;if(S.confirmDel!==id){S.confirmDel=id;render();return}S.confirmDel=null;S.flights=S.flights.filter(f=>f.id!==id);render();saveFl('Vuelo borrado.')}
 });
 app.addEventListener('submit',e=>{
-  if(e.target.id!=='fform')return;e.preventDefault();
+  const fm=e.target;
+  if(fm.dataset.cadd){e.preventDefault();const list=fm.dataset.cadd,inp=document.getElementById('cadd-'+list),t=inp.value.trim();if(!t)return;
+    const it={id:nid(),t,ok:false};if(list==='pack')it.c=document.getElementById('cadd-cat').value;
+    setList(list,getList(list).concat(it));inp.value='';inp.blur();render();const n=document.getElementById('cadd-'+list);if(n)n.focus();return}
+  if(fm.id!=='fform')return;e.preventDefault();
   const g=i=>document.getElementById(i).value.trim(),id=e.target.dataset.id||('f'+Date.now().toString(36));
   const old=S.flights.find(f=>f.id===id)||{};
   const f={...old,id,tramo:g('f-tramo'),fecha:g('f-fecha'),vuelo:g('f-vuelo'),loc:g('f-loc'),de:g('f-de'),sale:g('f-sale'),a:g('f-a'),llega:g('f-llega'),notas:g('f-notas')};
@@ -351,7 +441,7 @@ render();
 async function localMode(){
   LOCAL=true;S.canSave=true;S.canUpload=true;const w=document.getElementById('where');if(w)w.textContent=' en este navegador: en otro móvil u ordenador no aparecerá';
   const rd=k=>{try{return JSON.parse(localStorage.getItem('trip/'+k)||'{}')}catch(e){return{}}};
-  S.done=rd('done').m||{};S.tk=rd('tickets').m||{};S.flights=rd('flights').items||[];S.cfg=rd('config');
+  S.done=rd('done').m||{};S.tk=rd('tickets').m||{};S.flights=rd('flights').items||[];S.cfg=rd('config');S.carry=rd('carry').lists||null;S.pack=rd('packing').items||null;
   render();
   try{const all=await idbAll();for(const k in all)BLOBS[k]=URL.createObjectURL(all[k]);render()}catch(e){S.canUpload=false;render()}
 }
@@ -365,6 +455,8 @@ async function localMode(){
   sub('tickets',d=>{S.tk=JSON.parse(JSON.stringify(d.m||{}))});
   sub('flights',d=>{S.flights=JSON.parse(JSON.stringify(d.items||[]))});
   sub('config',d=>{S.cfg={...d}});
+  sub('carry',d=>{S.carry=d.lists?JSON.parse(JSON.stringify(d.lists)):null});
+  sub('packing',d=>{S.pack=d.items?JSON.parse(JSON.stringify(d.items)):null});
   render();
   assets=await window.claude.use('assets');
   if(assets){S.canUpload=true;render()}
